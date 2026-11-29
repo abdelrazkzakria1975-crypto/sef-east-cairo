@@ -81,11 +81,11 @@
                     </div>
 
                     <div class="flex items-center gap-1.5 md:hidden">
-                        <button onclick="openLogoModal()" class="px-2.5 py-2 rounded-xl text-xs font-extrabold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition flex items-center gap-1 cursor-pointer shrink-0" title="تغيير اللوجو">
+                        <button type="button" onclick="openLogoModal()" class="px-2.5 py-2 rounded-xl text-xs font-extrabold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition flex items-center gap-1 cursor-pointer shrink-0" title="تغيير اللوجو">
                             <i class="fas fa-image text-gold-400"></i>
                             <span>اللوجو</span>
                         </button>
-                        <button onclick="openQrModal()" class="px-2.5 py-2 rounded-xl text-xs font-extrabold bg-gold-500 hover:bg-gold-400 text-isef-900 transition flex items-center gap-1.5 shadow-sm cursor-pointer shrink-0">
+                        <button type="button" onclick="openQrModal()" class="px-2.5 py-2 rounded-xl text-xs font-extrabold bg-gold-500 hover:bg-gold-400 text-isef-900 transition flex items-center gap-1.5 shadow-sm cursor-pointer shrink-0">
                             <i class="fas fa-qrcode text-sm"></i>
                             <span>QR</span>
                         </button>
@@ -93,22 +93,22 @@
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
-                    <button onclick="openLogoModal()" class="hidden md:flex px-3 py-2 rounded-xl text-xs font-extrabold bg-white/10 hover:bg-white/20 text-white border border-white/20 transition items-center gap-1.5 shadow-sm cursor-pointer">
+                    <button type="button" onclick="openLogoModal()" class="hidden md:flex px-3 py-2 rounded-xl text-xs font-extrabold bg-white/10 hover:bg-white/20 text-white border border-white/20 transition items-center gap-1.5 shadow-sm cursor-pointer">
                         <i class="fas fa-image text-gold-400 text-sm"></i>
                         <span>تغيير اللوجو</span>
                     </button>
 
-                    <button onclick="openQrModal()" class="hidden md:flex px-3.5 py-2 rounded-xl text-xs font-extrabold bg-gold-500 hover:bg-gold-400 text-isef-900 transition items-center gap-1.5 shadow-sm cursor-pointer">
+                    <button type="button" onclick="openQrModal()" class="hidden md:flex px-3.5 py-2 rounded-xl text-xs font-extrabold bg-gold-500 hover:bg-gold-400 text-isef-900 transition items-center gap-1.5 shadow-sm cursor-pointer">
                         <i class="fas fa-qrcode text-sm"></i>
                         <span>QR المحكمين وربط الشيت</span>
                     </button>
 
                     <div class="hidden md:flex bg-isef-950/60 p-1 rounded-xl border border-white/10">
-                        <button onclick="switchView('judge')" id="nav-judge" class="tab-active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer">
+                        <button type="button" onclick="switchView('judge')" id="nav-judge" class="tab-active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer">
                             <i class="fas fa-clipboard-check text-isef-600"></i>
                             <span>شاشة المحكم</span>
                         </button>
-                        <button onclick="switchView('admin')" id="nav-admin" class="text-isef-100 hover:text-white px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer">
+                        <button type="button" onclick="switchView('admin')" id="nav-admin" class="text-isef-100 hover:text-white px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer">
                             <i class="fas fa-chart-pie"></i>
                             <span>لوحة النتائج</span>
                             <span id="badge-total-evals" class="bg-gold-500 text-isef-900 text-[11px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
@@ -121,11 +121,11 @@
 
     <!-- ==================== MOBILE STICKY BOTTOM NAV ==================== -->
     <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_15px_rgba(0,0,0,0.06)] px-3 py-2 flex items-center justify-around gap-2 no-print">
-        <button onclick="switchView('judge')" id="mobile-nav-judge" class="flex-1 py-2.5 px-3 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 bg-isef-800 text-white shadow-sm transition cursor-pointer">
+        <button type="button" onclick="switchView('judge')" id="mobile-nav-judge" class="flex-1 py-2.5 px-3 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 bg-isef-800 text-white shadow-sm transition cursor-pointer">
             <i class="fas fa-clipboard-check text-sm"></i>
             <span>شاشة التحكيم</span>
         </button>
-        <button onclick="switchView('admin')" id="mobile-nav-admin" class="flex-1 py-2.5 px-3 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+        <button type="button" onclick="switchView('admin')" id="mobile-nav-admin" class="flex-1 py-2.5 px-3 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer">
             <i class="fas fa-chart-pie text-sm"></i>
             <span>لوحة النتائج</span>
             <span id="mobile-badge-evals" class="bg-gold-500 text-isef-900 text-[10px] font-black px-1.5 py-0.2 rounded-full">0</span>
@@ -219,7 +219,7 @@
                             <span class="text-[10px] sm:text-[11px] text-slate-500 block">تقييماتك المنجزة</span>
                             <span id="judge-completed-count" class="text-xs sm:text-sm font-extrabold text-isef-700">0 من 75</span>
                         </div>
-                        <button onclick="logoutJudge()" class="px-3.5 py-2.5 rounded-xl border border-rose-200 bg-rose-50/50 text-xs font-extrabold text-rose-700 hover:bg-rose-100 transition cursor-pointer shrink-0">
+                        <button type="button" onclick="logoutJudge()" class="px-3.5 py-2.5 rounded-xl border border-rose-200 bg-rose-50/50 text-xs font-extrabold text-rose-700 hover:bg-rose-100 transition cursor-pointer shrink-0">
                             <i class="fas fa-right-from-bracket ml-1"></i> خروج وفك القفل
                         </button>
                     </div>
@@ -350,27 +350,109 @@
                                     </div>
 
                                     <div class="w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                        <button type="button" id="btn-print-judge-rubric" onclick="printCurrentJudgeRubric()" class="py-3.5 px-4 bg-white hover:bg-slate-50 border-2 border-isef-700 text-isef-900 font-extrabold rounded-xl transition flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer">
-                            <i class="fas fa-print text-isef-700"></i>
-                            <span>طباعة الاستمارة</span>
-                        </button>
+                                        <button type="button" id="btn-print-judge-rubric" onclick="printCurrentJudgeRubric()" class="py-3.5 px-4 bg-white hover:bg-slate-50 border-2 border-isef-700 text-isef-900 font-extrabold rounded-xl transition flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer">
+                                            <i class="fas fa-print text-isef-700"></i>
+                                            <span>طباعة الاستمارة</span>
+                                        </button>
 
-                        <button type="submit" id="btn-submit-eval" class="w-full sm:w-auto px-6 py-4 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold rounded-xl shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer">
-                            <i class="fas fa-check-circle text-lg"></i>
-                            <span>اعتماد وحفظ التقييم</span>
+                                        <button type="submit" id="btn-submit-eval" class="w-full sm:w-auto px-6 py-4 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold rounded-xl shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer">
+                                            <i class="fas fa-check-circle text-lg"></i>
+                                            <span>اعتماد وحفظ التقييم</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 2: ADMIN & RESULTS DASHBOARD ==================== -->
+        <section id="view-admin" class="hidden space-y-6">
+
+            <!-- Admin PIN Lock Screen -->
+            <div id="admin-lock-screen" class="max-w-md mx-auto bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden mt-6 no-print">
+                <div class="bg-slate-900 text-white px-6 py-5 flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-gold-500 text-isef-950 flex items-center justify-center text-lg shadow shrink-0">
+                        <i class="fas fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-extrabold">لوحة نتائج اللجنة المنظمة</h2>
+                        <p class="text-xs text-slate-300">أدخل الرقم السري للإدارة لعرض النتائج والتصدير</p>
+                    </div>
+                </div>
+                <form onsubmit="unlockAdminPanel(event)" class="p-6 space-y-4">
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-700 mb-1.5">الرقم السري (PIN)</label>
+                        <input type="password" id="admin-pin-input" required placeholder="أدخل الرقم السري (1324)" inputmode="numeric"
+                            class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-center text-lg font-black tracking-widest focus:bg-white focus:ring-2 focus:ring-isef-500 outline-none">
+                    </div>
+                    <button type="submit" class="w-full py-3.5 px-5 bg-isef-800 hover:bg-isef-900 text-white font-extrabold rounded-xl shadow transition flex items-center justify-center gap-2 text-sm cursor-pointer">
+                        <i class="fas fa-lock-open"></i>
+                        <span>فتح لوحة النتائج والبيانات</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Unlocked Admin Content -->
+            <div id="admin-dashboard-content" class="hidden space-y-6">
+
+                <!-- KPI Summary Cards -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 no-print">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                        <div class="text-xs font-bold text-slate-500">إجمالي المشاريع</div>
+                        <div id="kpi-total-projects" class="text-2xl font-black text-isef-900 mt-1">75</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                        <div class="text-xs font-bold text-slate-500">إجمالي التقييمات المسجلة</div>
+                        <div id="kpi-total-evals" class="text-2xl font-black text-emerald-700 mt-1">0</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                        <div class="text-xs font-bold text-slate-500">مشاريع تم تحكيمها</div>
+                        <div id="kpi-evaluated-projects" class="text-2xl font-black text-isef-700 mt-1">0 / 75</div>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+                        <div class="text-xs font-bold text-slate-500">متوسط الدرجات العام</div>
+                        <div id="kpi-avg-score" class="text-2xl font-black text-amber-600 mt-1">0.0</div>
+                    </div>
+                </div>
+
+                <!-- Admin Action Bar -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3 no-print">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="exportToExcelCSV()" class="px-3.5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+                            <i class="fas fa-file-excel"></i>
+                            <span>تصدير النتائج النهائية (Excel)</span>
+                        </button>
+                        <button type="button" onclick="exportDetailedCSV()" class="px-3.5 py-2.5 rounded-xl bg-isef-800 hover:bg-isef-900 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+                            <i class="fas fa-list-ol"></i>
+                            <span>سجل المحكمين التفصيلي</span>
+                        </button>
+                        <button type="button" onclick="exportDistributionToWord()" class="px-3.5 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+                            <i class="fas fa-file-word"></i>
+                            <span>تصدير كشف المحكمين (Word)</span>
+                        </button>
+                        <button type="button" onclick="openJudgeCodesModal()" class="px-3.5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-isef-950 text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+                            <i class="fas fa-users-gear"></i>
+                            <span>أكواد المحكمين وفك القفل</span>
+                        </button>
+                        <button type="button" onclick="window.print()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+                            <i class="fas fa-print"></i>
+                            <span>طباعة الكشف</span>
                         </button>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="openImportModal()" class="px-3 py-2 rounded-xl bg-isef-50 hover:bg-isef-100 text-isef-800 border border-isef-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                        <button type="button" onclick="openImportModal()" class="px-3 py-2 rounded-xl bg-isef-50 hover:bg-isef-100 text-isef-800 border border-isef-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
                             <i class="fas fa-file-import"></i>
                             <span>تحديث من Excel</span>
                         </button>
-                        <button onclick="clearDemoDataOnly()" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                        <button type="button" onclick="clearDemoDataOnly()" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
                             <i class="fas fa-broom"></i>
                             <span>حذف التجريبي</span>
                         </button>
-                        <button onclick="resetAllEvaluations()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+                        <button type="button" onclick="resetAllEvaluations()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
                             <i class="fas fa-trash-can"></i>
                             <span>تصفير الكل</span>
                         </button>
@@ -433,7 +515,7 @@
                     <i class="fas fa-qrcode text-gold-400 text-lg"></i>
                     <h3 class="font-extrabold text-sm sm:text-base">توزيع رابط المحكمين (QR) وربط شيت Google Sheets</h3>
                 </div>
-                <button onclick="closeQrModal()" class="text-slate-300 hover:text-white text-lg cursor-pointer p-1"><i class="fas fa-times"></i></button>
+                <button type="button" onclick="closeQrModal()" class="text-slate-300 hover:text-white text-lg cursor-pointer p-1"><i class="fas fa-times"></i></button>
             </div>
 
             <div class="p-4 sm:p-6 overflow-y-auto space-y-5">
@@ -449,7 +531,7 @@
                         </p>
                         <div class="flex items-center gap-2">
                             <input type="text" id="share-url-input" readonly class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs font-mono text-slate-700">
-                            <button onclick="copyShareUrl()" class="px-3.5 py-2.5 bg-isef-800 hover:bg-isef-900 text-white rounded-xl text-xs font-bold shrink-0 cursor-pointer">
+                            <button type="button" onclick="copyShareUrl()" class="px-3.5 py-2.5 bg-isef-800 hover:bg-isef-900 text-white rounded-xl text-xs font-bold shrink-0 cursor-pointer">
                                 <i class="fas fa-copy ml-1"></i> نسخ
                             </button>
                         </div>
@@ -475,15 +557,15 @@
                     <div class="flex flex-col sm:flex-row gap-2">
                         <input type="url" id="webhook-url-input" placeholder="https://script.google.com/macros/s/...../exec"
                             class="flex-1 px-3 py-2.5 bg-white border border-emerald-300 rounded-xl text-xs font-mono outline-none focus:ring-2 focus:ring-emerald-500">
-                        <button onclick="saveWebhookUrl()" class="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-extrabold shrink-0 cursor-pointer">
+                        <button type="button" onclick="saveWebhookUrl()" class="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-extrabold shrink-0 cursor-pointer">
                             حفظ الربط
                         </button>
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                        <button onclick="syncAllPendingToSheet()" class="px-3.5 py-2 bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-xl text-xs font-bold cursor-pointer">
+                        <button type="button" onclick="syncAllPendingToSheet()" class="px-3.5 py-2 bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-xl text-xs font-bold cursor-pointer">
                             <i class="fas fa-rotate ml-1"></i> مزامنة الكل الآن مع الشيت
                         </button>
-                        <button onclick="clearWebhookUrl()" class="text-xs text-rose-600 hover:underline font-bold cursor-pointer">
+                        <button type="button" onclick="clearWebhookUrl()" class="text-xs text-rose-600 hover:underline font-bold cursor-pointer">
                             إلغاء الربط السحابي
                         </button>
                     </div>
@@ -500,7 +582,7 @@
                     <span id="modal-proj-code" class="text-xs font-extrabold bg-gold-500 text-isef-900 px-2 py-0.5 rounded"></span>
                     <h3 id="modal-proj-title" class="font-extrabold text-sm sm:text-base mt-1"></h3>
                 </div>
-                <button onclick="closeDetailsModal()" class="text-slate-300 hover:text-white text-lg cursor-pointer p-1"><i class="fas fa-times"></i></button>
+                <button type="button" onclick="closeDetailsModal()" class="text-slate-300 hover:text-white text-lg cursor-pointer p-1"><i class="fas fa-times"></i></button>
             </div>
             <div id="modal-proj-body" class="p-4 sm:p-6 overflow-y-auto space-y-4"></div>
         </div>
@@ -514,7 +596,7 @@
                     <i class="fas fa-file-csv text-gold-400"></i>
                     <span>استيراد أو تحديث بيانات المشاريع (Excel CSV)</span>
                 </h3>
-                <button onclick="closeImportModal()" class="text-slate-300 hover:text-white text-lg cursor-pointer p-1"><i class="fas fa-times"></i></button>
+                <button type="button" onclick="closeImportModal()" class="text-slate-300 hover:text-white text-lg cursor-pointer p-1"><i class="fas fa-times"></i></button>
             </div>
             <div class="p-4 sm:p-6 space-y-4">
                 <p class="text-xs text-slate-600 leading-relaxed">
@@ -524,10 +606,10 @@
                 <input type="file" id="csv-file-input" accept=".csv" onchange="handleCsvUpload(event)"
                     class="block w-full text-xs text-slate-600 file:ml-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-extrabold file:bg-isef-50 file:text-isef-700 hover:file:bg-isef-100 cursor-pointer border border-slate-200 rounded-xl p-2">
                 <div class="flex justify-between items-center pt-2 border-t border-slate-100">
-                    <button onclick="restoreDefault75Projects()" class="text-xs font-bold text-rose-600 hover:underline cursor-pointer">
+                    <button type="button" onclick="restoreDefault75Projects()" class="text-xs font-bold text-rose-600 hover:underline cursor-pointer">
                         استعادة قائمة الـ 75 مشروعاً الافتراضية
                     </button>
-                    <button onclick="closeImportModal()" class="px-4 py-2 bg-slate-800 text-white rounded-xl text-xs font-bold cursor-pointer">إغلاق</button>
+                    <button type="button" onclick="closeImportModal()" class="px-4 py-2 bg-slate-800 text-white rounded-xl text-xs font-bold cursor-pointer">إغلاق</button>
                 </div>
             </div>
         </div>
@@ -541,7 +623,7 @@
                     <i class="fas fa-id-card-clip text-gold-400 text-lg"></i>
                     <h3 class="font-extrabold text-sm sm:text-base">إدارة أكواد المحكمين (101 - 130) وفك قفل الأجهزة</h3>
                 </div>
-                <button onclick="closeJudgeCodesModal()" class="text-slate-300 hover:text-white text-lg cursor-pointer p-1"><i class="fas fa-times"></i></button>
+                <button type="button" onclick="closeJudgeCodesModal()" class="text-slate-300 hover:text-white text-lg cursor-pointer p-1"><i class="fas fa-times"></i></button>
             </div>
             <div class="p-4 sm:p-6 overflow-y-auto space-y-4">
                 <form onsubmit="addOrUpdateJudgeCode(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
@@ -614,7 +696,7 @@
                     <i class="fas fa-image text-gold-400"></i>
                     <span>تغيير شعار المعرض (اللوجو)</span>
                 </h3>
-                <button onclick="closeLogoModal()" class="text-slate-300 hover:text-white text-lg cursor-pointer p-1"><i class="fas fa-times"></i></button>
+                <button type="button" onclick="closeLogoModal()" class="text-slate-300 hover:text-white text-lg cursor-pointer p-1"><i class="fas fa-times"></i></button>
             </div>
             <div class="p-5 space-y-4">
                 <div class="flex flex-col items-center justify-center bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-4">
@@ -730,72 +812,24 @@
                 type: 'SCI',
                 label: 'بحث علمي',
                 criteria: [
-                    {
-                        id: 'c1', name: 'سؤال البحث (المشكلة)', max: 10,
-                        desc: '• غرض واضح ومركز / دقيق • يوضح إمكانية مساهمته في مجال الدراسة • قابل للاختبار باستخدام الأساليب العلمية',
-                        levels: { weak: '3 - 0', avg: '6 - 4', good: '8 - 7', exc: '10 - 9' }
-                    },
-                    {
-                        id: 'c2', name: 'التصميم والمنهجية', max: 15,
-                        desc: '• تصميم جيد للخطة وطرق جمع البيانات • المتغيرات والضوابط محددة ومناسبة وكاملة',
-                        levels: { weak: '4 - 0', avg: '9 - 5', good: '13 - 10', exc: '15 - 14' }
-                    },
-                    {
-                        id: 'c3', name: 'التنفيذ / جمع البيانات وتحليلها وتفسيرها', max: 20,
-                        desc: '• جمع وتحليل البيانات بصورة منهجية علمية • النتائج قابلة لتكرار قياسها • استخدام جيد للطرق الإحصائية والرياضية',
-                        levels: { weak: '6 - 0', avg: '12 - 7', good: '16 - 13', exc: '20 - 17' }
-                    },
-                    {
-                        id: 'c4', name: 'الإبداع', max: 20,
-                        desc: '• المشروع يوضح إبداعاً متميزاً في واحد أو أكثر من المعايير المذكورة أعلاه',
-                        levels: { weak: '6 - 0', avg: '12 - 7', good: '16 - 13', exc: '20 - 17' }
-                    },
-                    {
-                        id: 'c5', name: 'لوحة العرض', max: 10,
-                        desc: '• ترتيب منطقي ومتسلسل للمادة العلمية • وضوح الرسومات والأشكال البيانية • عرض الوثائق الداعمة للبحث (مراجع)',
-                        levels: { weak: '3 - 0', avg: '6 - 4', good: '8 - 7', exc: '10 - 9' }
-                    },
-                    {
-                        id: 'c6', name: 'المقابلة', max: 25,
-                        desc: '• ردود واضحة وموجزة على الأسئلة • فهم العلوم الأساسية • فهم جيد للنتائج • الاستقلالية • تقدير الأثر العلمي والاجتماعي والاقتصادي • تعاون الفريق',
-                        levels: { weak: '7 - 0', avg: '15 - 8', good: '20 - 16', exc: '25 - 21' }
-                    }
+                    { id: 'c1', name: 'سؤال البحث (المشكلة)', max: 10, desc: '• غرض واضح ومركز / دقيق • يوضح إمكانية مساهمته في مجال الدراسة • قابل للاختبار باستخدام الأساليب العلمية', levels: { weak: '3 - 0', avg: '6 - 4', good: '8 - 7', exc: '10 - 9' } },
+                    { id: 'c2', name: 'التصميم والمنهجية', max: 15, desc: '• تصميم جيد للخطة وطرق جمع البيانات • المتغيرات والضوابط محددة ومناسبة وكاملة', levels: { weak: '4 - 0', avg: '9 - 5', good: '13 - 10', exc: '15 - 14' } },
+                    { id: 'c3', name: 'التنفيذ / جمع البيانات وتحليلها وتفسيرها', max: 20, desc: '• جمع وتحليل البيانات بصورة منهجية علمية • النتائج قابلة لتكرار قياسها • استخدام جيد للطرق الإحصائية والرياضية', levels: { weak: '6 - 0', avg: '12 - 7', good: '16 - 13', exc: '20 - 17' } },
+                    { id: 'c4', name: 'الإبداع', max: 20, desc: '• المشروع يوضح إبداعاً متميزاً في واحد أو أكثر من المعايير المذكورة أعلاه', levels: { weak: '6 - 0', avg: '12 - 7', good: '16 - 13', exc: '20 - 17' } },
+                    { id: 'c5', name: 'لوحة العرض', max: 10, desc: '• ترتيب منطقي ومتسلسل للمادة العلمية • وضوح الرسومات والأشكال البيانية • عرض الوثائق الداعمة للبحث (مراجع)', levels: { weak: '3 - 0', avg: '6 - 4', good: '8 - 7', exc: '10 - 9' } },
+                    { id: 'c6', name: 'المقابلة', max: 25, desc: '• ردود واضحة وموجزة على الأسئلة • فهم العلوم الأساسية • فهم جيد للنتائج • الاستقلالية • تقدير الأثر العلمي والاجتماعي والاقتصادي • تعاون الفريق', levels: { weak: '7 - 0', avg: '15 - 8', good: '20 - 16', exc: '25 - 21' } }
                 ]
             },
             ENG: {
                 type: 'ENG',
                 label: 'تصميم هندسي',
                 criteria: [
-                    {
-                        id: 'c1', name: 'سؤال البحث (المشكلة الهندسية)', max: 10,
-                        desc: '• وصف لاحتياج عملي أو مشكلة يجب حلها • تحديد معايير للحل المقترح وكذلك محدداته وقيوده',
-                        levels: { weak: '3 - 0', avg: '6 - 4', good: '8 - 7', exc: '10 - 9' }
-                    },
-                    {
-                        id: 'c2', name: 'التصميم والمنهجية', max: 15,
-                        desc: '• استكشاف بدائل لحل الصعوبات التي واجهت الباحث • تحديد الحل بشكل متكامل وواضح • تطوير نموذج أولي',
-                        levels: { weak: '4 - 0', avg: '9 - 5', good: '13 - 10', exc: '15 - 14' }
-                    },
-                    {
-                        id: 'c3', name: 'التنفيذ / البناء والاختبار', max: 20,
-                        desc: '• النموذج الأولي يتسق مع التصميم المستهدف • تم اختبار النموذج الأولي في ظروف مختلفة وعدة مرات • يظهر النموذج مهارة هندسية واكتمال العمل',
-                        levels: { weak: '6 - 0', avg: '12 - 7', good: '16 - 13', exc: '20 - 17' }
-                    },
-                    {
-                        id: 'c4', name: 'الإبداع', max: 20,
-                        desc: '• المشروع يوضح إبداعاً متميزاً في واحد أو أكثر من المعايير المذكورة أعلاه',
-                        levels: { weak: '6 - 0', avg: '12 - 7', good: '16 - 13', exc: '20 - 17' }
-                    },
-                    {
-                        id: 'c5', name: 'لوحة العرض', max: 10,
-                        desc: '• ترتيب منطقي ومتسلسل للمادة العلمية • وضوح الرسومات والأشكال البيانية • عرض الوثائق الداعمة للبحث (مراجع)',
-                        levels: { weak: '3 - 0', avg: '6 - 4', good: '8 - 7', exc: '10 - 9' }
-                    },
-                    {
-                        id: 'c6', name: 'المقابلة', max: 25,
-                        desc: '• ردود واضحة وموجزة على الأسئلة • فهم العلوم الأساسية • فهم جيد للنتائج • الاستقلالية • تقدير الأثر العلمي والاجتماعي والاقتصادي • تعاون الفريق',
-                        levels: { weak: '7 - 0', avg: '15 - 8', good: '20 - 16', exc: '25 - 21' }
-                    }
+                    { id: 'c1', name: 'سؤال البحث (المشكلة الهندسية)', max: 10, desc: '• وصف لاحتياج عملي أو مشكلة يجب حلها • تحديد معايير للحل المقترح وكذلك محدداته وقيوده', levels: { weak: '3 - 0', avg: '6 - 4', good: '8 - 7', exc: '10 - 9' } },
+                    { id: 'c2', name: 'التصميم والمنهجية', max: 15, desc: '• استكشاف بدائل لحل الصعوبات التي واجهت الباحث • تحديد الحل بشكل متكامل وواضح • تطوير نموذج أولي', levels: { weak: '4 - 0', avg: '9 - 5', good: '13 - 10', exc: '15 - 14' } },
+                    { id: 'c3', name: 'التنفيذ / البناء والاختبار', max: 20, desc: '• النموذج الأولي يتسق مع التصميم المستهدف • تم اختبار النموذج الأولي في ظروف مختلفة وعدة مرات • يظهر النموذج مهارة هندسية واكتمال العمل', levels: { weak: '6 - 0', avg: '12 - 7', good: '16 - 13', exc: '20 - 17' } },
+                    { id: 'c4', name: 'الإبداع', max: 20, desc: '• المشروع يوضح إبداعاً متميزاً في واحد أو أكثر من المعايير المذكورة أعلاه', levels: { weak: '6 - 0', avg: '12 - 7', good: '16 - 13', exc: '20 - 17' } },
+                    { id: 'c5', name: 'لوحة العرض', max: 10, desc: '• ترتيب منطقي ومتسلسل للمادة العلمية • وضوح الرسومات والأشكال البيانية • عرض الوثائق الداعمة للبحث (مراجع)', levels: { weak: '3 - 0', avg: '6 - 4', good: '8 - 7', exc: '10 - 9' } },
+                    { id: 'c6', name: 'المقابلة', max: 25, desc: '• ردود واضحة وموجزة على الأسئلة • فهم العلوم الأساسية • فهم جيد للنتائج • الاستقلالية • تقدير الأثر العلمي والاجتماعي والاقتصادي • تعاون الفريق', levels: { weak: '7 - 0', avg: '15 - 8', good: '20 - 16', exc: '25 - 21' } }
                 ]
             }
         };
@@ -877,19 +911,25 @@
         });
 
         function loadState() {
-            const savedProjects = localStorage.getItem(STORAGE_KEY_PROJECTS);
-            state.projects = savedProjects ? JSON.parse(savedProjects) : [...DEFAULT_PROJECTS];
+            try {
+                const savedProjects = localStorage.getItem(STORAGE_KEY_PROJECTS);
+                state.projects = savedProjects ? JSON.parse(savedProjects) : [...DEFAULT_PROJECTS];
 
-            const savedJudgeCodes = localStorage.getItem(STORAGE_KEY_JUDGE_CODES);
-            state.judgeCodes = savedJudgeCodes ? JSON.parse(savedJudgeCodes) : { ...DEFAULT_JUDGE_CODES };
+                const savedJudgeCodes = localStorage.getItem(STORAGE_KEY_JUDGE_CODES);
+                state.judgeCodes = savedJudgeCodes ? JSON.parse(savedJudgeCodes) : { ...DEFAULT_JUDGE_CODES };
 
-            const savedEvals = localStorage.getItem(STORAGE_KEY_EVALS);
-            state.evaluations = savedEvals ? JSON.parse(savedEvals) : [];
+                const savedEvals = localStorage.getItem(STORAGE_KEY_EVALS);
+                state.evaluations = savedEvals ? JSON.parse(savedEvals) : [];
 
-            state.customLogo = localStorage.getItem(STORAGE_KEY_LOGO) || '';
-            state.sheetWebhookUrl = localStorage.getItem(STORAGE_KEY_WEBHOOK) || DEFAULT_WEBHOOK_URL;
-            const savedJudge = localStorage.getItem(JUDGE_SESSION_KEY);
-            if (savedJudge) state.activeJudge = JSON.parse(savedJudge);
+                state.customLogo = localStorage.getItem(STORAGE_KEY_LOGO) || '';
+                state.sheetWebhookUrl = localStorage.getItem(STORAGE_KEY_WEBHOOK) || DEFAULT_WEBHOOK_URL;
+                const savedJudge = localStorage.getItem(JUDGE_SESSION_KEY);
+                if (savedJudge) state.activeJudge = JSON.parse(savedJudge);
+            } catch (err) {
+                state.projects = [...DEFAULT_PROJECTS];
+                state.judgeCodes = { ...DEFAULT_JUDGE_CODES };
+                state.evaluations = [];
+            }
         }
 
         function applyCustomLogo() {
@@ -974,6 +1014,7 @@
 
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
+            if (!container) return;
             const colors = {
                 success: 'bg-emerald-800 text-white border-emerald-600',
                 error: 'bg-rose-800 text-white border-rose-600',
@@ -1483,8 +1524,6 @@
             saveEvaluations();
             renderJudgeProjectList();
             document.getElementById('rubric-already-evaluated-badge').classList.remove('hidden');
-            const printBtn = document.getElementById('btn-print-judge-rubric');
-            if (printBtn) printBtn.classList.remove('hidden');
 
             if (state.sheetWebhookUrl) {
                 try {
@@ -1503,6 +1542,7 @@
             }
         };
 
+        // ==================== PRINT SINGLE RUBRIC MODAL ====================
         window.printCurrentJudgeRubric = function() {
             if (!state.activeJudge || !state.selectedProjectCode) return;
             const existingEval = getJudgeEvalForProject(state.selectedProjectCode);
@@ -1531,6 +1571,189 @@
                 notes: notes,
                 timestamp: new Date().toISOString()
             });
+        };
+
+        window.printEvalById = function(evalId) {
+            const ev = state.evaluations.find(item => item.id === evalId);
+            if (ev) openSingleRubricPrintModal(ev);
+        };
+
+        window.openSingleRubricPrintModal = function(ev) {
+            const rubricObj = RUBRICS[ev.rubricType] || RUBRICS.SCI;
+            const logoHtml = state.customLogo
+                ? `<img src="${state.customLogo}" alt="شعار المعرض" class="h-16 w-16 object-contain">`
+                : `<div class="w-14 h-14 rounded-xl bg-isef-900 text-gold-400 flex items-center justify-center text-2xl font-black">ISEF</div>`;
+
+            const rowsHtml = rubricObj.criteria.map((c, idx) => {
+                const scoreVal = (ev.scores && ev.scores[c.id] !== undefined) ? ev.scores[c.id] : 0;
+                return `
+                    <tr class="border-b border-slate-300">
+                        <td class="p-2.5 border-l border-slate-300">
+                            <div class="font-extrabold text-xs text-slate-900">${idx + 1}. ${c.name} (${c.max} درجات)</div>
+                            <div class="text-[10px] text-slate-600 mt-0.5 leading-relaxed">${c.desc}</div>
+                        </td>
+                        <td class="p-2 text-center border-l border-slate-300 text-[10px] text-slate-600">${c.levels.weak}</td>
+                        <td class="p-2 text-center border-l border-slate-300 text-[10px] text-slate-600">${c.levels.avg}</td>
+                        <td class="p-2 text-center border-l border-slate-300 text-[10px] text-slate-600">${c.levels.good}</td>
+                        <td class="p-2 text-center border-l border-slate-300 text-[10px] text-slate-600">${c.levels.exc}</td>
+                        <td class="p-2.5 text-center font-black text-sm bg-slate-100 text-isef-900">${scoreVal} / ${c.max}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('single-rubric-print-body').innerHTML = `
+                <div class="border-2 border-slate-800 rounded-xl p-4 sm:p-6 space-y-4">
+                    <div class="flex items-center justify-between border-b-2 border-slate-800 pb-3">
+                        <div class="flex items-center gap-3">
+                            ${logoHtml}
+                            <div>
+                                <h2 class="text-lg font-black text-slate-900">معرض القاهرة للعلوم والهندسة (ISEF)</h2>
+                                <p class="text-xs font-bold text-slate-600">قطاع شرق القاهرة — استمارة تحكيم (${rubricObj.label})</p>
+                            </div>
+                        </div>
+                        <div class="text-left">
+                            <span class="px-3 py-1 bg-slate-900 text-white font-black text-sm rounded">كود: ${ev.projectCode}</span>
+                            <div class="text-[10px] text-slate-500 mt-1">${new Date(ev.timestamp || Date.now()).toLocaleString('ar-EG')}</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-lg border border-slate-300">
+                        <div><strong>اسم المشروع:</strong> ${ev.projectTitle}</div>
+                        <div><strong>الفئة العلمية:</strong> ${ev.projectCategory}</div>
+                        <div><strong>أسماء الطلاب:</strong> ${ev.projectStudents || ''}</div>
+                        <div><strong>المدرسة / الإدارة:</strong> ${ev.projectSchool || ''} (${ev.projectAdministration || ''})</div>
+                    </div>
+
+                    <table class="w-full border border-slate-400 border-collapse text-right">
+                        <thead>
+                            <tr class="bg-slate-200 border-b border-slate-400 text-[11px] font-black text-slate-800">
+                                <th class="p-2 border-l border-slate-300 w-1/2">المعيار ومؤشرات التقييم</th>
+                                <th class="p-2 text-center border-l border-slate-300">ضعيف</th>
+                                <th class="p-2 text-center border-l border-slate-300">متوسط</th>
+                                <th class="p-2 text-center border-l border-slate-300">جيد</th>
+                                <th class="p-2 text-center border-l border-slate-300">ممتاز</th>
+                                <th class="p-2 text-center bg-slate-300">الدرجة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rowsHtml}
+                            <tr class="bg-slate-100 font-black text-sm">
+                                <td colspan="5" class="p-2.5 text-left border-l border-slate-300">المجموع الكلي النهائي (من 100 درجة):</td>
+                                <td class="p-2.5 text-center text-base text-isef-900">${ev.totalScore} / 100</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="text-xs border border-slate-300 rounded-lg p-3 bg-slate-50">
+                        <strong>ملاحظات وتوصيات المحكم:</strong>
+                        <p class="mt-1 text-slate-700">${ev.notes || 'لا توجد ملاحظات إضافية.'}</p>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-4 pt-4 text-xs font-bold text-slate-800 border-t border-slate-300">
+                        <div>اسم المحكم: <span class="font-black">${ev.judgeName}</span> (كود: ${ev.judgeCode || ''})</div>
+                        <div>التخصص: ${ev.judgeSpecialty || ''}</div>
+                        <div class="text-left">التوقيع: ..............................</div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('single-rubric-print-modal').classList.remove('hidden');
+        };
+
+        window.closeSingleRubricPrintModal = function() {
+            document.getElementById('single-rubric-print-modal').classList.add('hidden');
+        };
+
+        // ==================== ADMIN DASHBOARD LOGIC ====================
+        window.unlockAdminPanel = function(e) {
+            e.preventDefault();
+            const pin = document.getElementById('admin-pin-input').value.trim();
+            if (pin === ADMIN_PIN) {
+                state.adminUnlocked = true;
+                document.getElementById('admin-lock-screen').classList.add('hidden');
+                document.getElementById('admin-dashboard-content').classList.remove('hidden');
+                renderAdminDashboard();
+                showToast('تم فتح لوحة نتائج اللجنة المنظمة بنجاح', 'success');
+            } else {
+                showToast('الرقم السري غير صحيح! (الرقم الافتراضي: 1324)', 'error');
+            }
+        };
+
+        function getAggregatedResults() {
+            return state.projects.map(p => {
+                const projEvals = state.evaluations.filter(ev => ev.projectCode === p.code);
+                const count = projEvals.length;
+                const sum = projEvals.reduce((acc, item) => acc + (Number(item.totalScore) || 0), 0);
+                const avg = count > 0 ? Number((sum / count).toFixed(2)) : 0;
+                return { ...p, evals: projEvals, count, avg };
+            });
+        }
+
+        window.renderAdminDashboard = function() {
+            const agg = getAggregatedResults();
+            const evaluatedProjectsCount = agg.filter(p => p.count > 0).length;
+            const totalEvalsCount = state.evaluations.length;
+            const overallAvg = totalEvalsCount > 0
+                ? (state.evaluations.reduce((s, e) => s + (Number(e.totalScore) || 0), 0) / totalEvalsCount).toFixed(1)
+                : '0.0';
+
+            document.getElementById('kpi-total-projects').textContent = state.projects.length;
+            document.getElementById('kpi-total-evals').textContent = totalEvalsCount;
+            document.getElementById('kpi-evaluated-projects').textContent = `${evaluatedProjectsCount} / ${state.projects.length}`;
+            document.getElementById('kpi-avg-score').textContent = overallAvg;
+
+            renderAdminTable();
+        };
+
+        window.renderAdminTable = function() {
+            const search = (document.getElementById('admin-search').value || '').toLowerCase().trim();
+            const catFilter = document.getElementById('admin-category-filter').value;
+            const sortFilter = document.getElementById('admin-sort-filter').value;
+
+            let list = getAggregatedResults().filter(p => {
+                if (catFilter !== 'ALL' && p.category !== catFilter) return false;
+                if (search) {
+                    const hay = `${p.code} ${p.title} ${p.students} ${p.school} ${p.administration}`.toLowerCase();
+                    if (!hay.includes(search)) return false;
+                }
+                return true;
+            });
+
+            if (sortFilter === 'SCORE_DESC') {
+                list.sort((a, b) => b.avg - a.avg || b.count - a.count || a.code.localeCompare(b.code));
+            } else if (sortFilter === 'COUNT_DESC') {
+                list.sort((a, b) => b.count - a.count || b.avg - a.avg);
+            } else {
+                list.sort((a, b) => a.code.localeCompare(b.code));
+            }
+
+            const tbody = document.getElementById('admin-results-tbody');
+            tbody.innerHTML = list.map((p, idx) => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="py-3 px-2.5 sm:px-3 text-center font-black ${idx < 3 && p.avg > 0 ? 'text-amber-600' : 'text-slate-500'}">${idx + 1}</td>
+                    <td class="py-3 px-2.5 sm:px-3 font-extrabold text-isef-800 whitespace-nowrap">${p.code}</td>
+                    <td class="py-3 px-2.5 sm:px-3">
+                        <div class="font-extrabold text-slate-900 leading-snug">${p.title}</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">${p.category.split(' - ')[0]}</div>
+                    </td>
+                    <td class="py-3 px-2.5 sm:px-3 hidden md:table-cell">
+                        <div class="font-bold text-slate-700">${p.students}</div>
+                        <div class="text-[11px] text-slate-500">${p.school}</div>
+                    </td>
+                    <td class="py-3 px-2.5 sm:px-3 text-center">
+                        <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${p.count > 0 ? 'bg-isef-100 text-isef-800' : 'bg-slate-100 text-slate-400'}">${p.count}</span>
+                    </td>
+                    <td class="py-3 px-2.5 sm:px-3 text-center">
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-black ${p.avg >= 85 ? 'bg-emerald-100 text-emerald-800' : p.avg > 0 ? 'bg-amber-50 text-amber-800' : 'bg-slate-100 text-slate-400'}">
+                            ${p.avg > 0 ? p.avg : '—'}
+                        </span>
+                    </td>
+                    <td class="py-3 px-2.5 sm:px-3 text-center no-print">
+                        <button type="button" onclick="openProjectDetails('${p.code}')" class="px-3 py-1.5 rounded-lg bg-isef-50 hover:bg-isef-100 text-isef-800 text-xs font-extrabold transition cursor-pointer">
+                            عرض التقييمات
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
         };
 
         window.openProjectDetails = function(code) {
@@ -1708,16 +1931,37 @@
             showToast('تم مسح جميع التقييمات وتصفير النتائج', 'info');
         };
 
+        function updateWebhookBadge() {
+            const badge = document.getElementById('webhook-badge');
+            if (!badge) return;
+            if (state.sheetWebhookUrl) {
+                badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+                badge.textContent = 'مربوط بنجاح';
+            } else {
+                badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700';
+                badge.textContent = 'غير مربوط';
+            }
+        }
+
         function setupQrModalData() {
             const currentUrl = window.location.href.split('#')[0];
-            document.getElementById('share-url-input').value = currentUrl;
+            const shareInput = document.getElementById('share-url-input');
+            if (shareInput) shareInput.value = currentUrl;
             const qrApi = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(currentUrl)}`;
             const qrImg = document.getElementById('qr-image');
-            qrImg.crossOrigin = 'anonymous';
-            qrImg.src = qrApi;
-            document.getElementById('webhook-url-input').value = state.sheetWebhookUrl;
+            if (qrImg) {
+                qrImg.crossOrigin = 'anonymous';
+                qrImg.src = qrApi;
+            }
+            const webhookInput = document.getElementById('webhook-url-input');
+            if (webhookInput) webhookInput.value = state.sheetWebhookUrl;
             updateWebhookBadge();
         }
+
+        window.openQrModal = function() {
+            setupQrModalData();
+            document.getElementById('qr-modal').classList.remove('hidden');
+        };
 
         window.downloadQrImageFile = async function() {
             const currentUrl = window.location.href.split('#')[0];
