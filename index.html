@@ -64,8 +64,10 @@
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 sm:gap-3">
                 <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 sm:gap-3.5">
-                        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-gold-400 shadow-inner shrink-0">
-                            <i class="fas fa-atom text-xl sm:text-2xl"></i>
+                        <div onclick="openLogoModal()" title="اضغط لتغيير شعار المعرض (اللوجو)" class="relative group w-11 h-11 sm:w-13 sm:h-13 rounded-xl sm:rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-gold-400 shadow-inner shrink-0 cursor-pointer overflow-hidden hover:border-gold-400 transition">
+                            <img id="header-logo-img" src="" alt="شعار المعرض" class="hidden w-full h-full object-contain bg-white p-1">
+                            <i id="header-logo-icon" class="fas fa-atom text-xl sm:text-2xl"></i>
+                            <span class="absolute bottom-0 inset-x-0 bg-black/70 text-[8px] text-white text-center py-0.5 opacity-90 group-hover:bg-gold-500 group-hover:text-isef-950 font-bold transition">تغيير</span>
                         </div>
                         <div>
                             <div class="flex flex-wrap items-center gap-1.5">
@@ -78,13 +80,24 @@
                         </div>
                     </div>
 
-                    <button onclick="openQrModal()" class="md:hidden px-2.5 py-2 rounded-xl text-xs font-extrabold bg-gold-500 hover:bg-gold-400 text-isef-900 transition flex items-center gap-1.5 shadow-sm cursor-pointer shrink-0">
-                        <i class="fas fa-qrcode text-sm"></i>
-                        <span>QR</span>
-                    </button>
+                    <div class="flex items-center gap-1.5 md:hidden">
+                        <button onclick="openLogoModal()" class="px-2.5 py-2 rounded-xl text-xs font-extrabold bg-white/15 hover:bg-white/25 text-white border border-white/20 transition flex items-center gap-1 cursor-pointer shrink-0" title="تغيير اللوجو">
+                            <i class="fas fa-image text-gold-400"></i>
+                            <span>اللوجو</span>
+                        </button>
+                        <button onclick="openQrModal()" class="px-2.5 py-2 rounded-xl text-xs font-extrabold bg-gold-500 hover:bg-gold-400 text-isef-900 transition flex items-center gap-1.5 shadow-sm cursor-pointer shrink-0">
+                            <i class="fas fa-qrcode text-sm"></i>
+                            <span>QR</span>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2">
+                    <button onclick="openLogoModal()" class="hidden md:flex px-3 py-2 rounded-xl text-xs font-extrabold bg-white/10 hover:bg-white/20 text-white border border-white/20 transition items-center gap-1.5 shadow-sm cursor-pointer">
+                        <i class="fas fa-image text-gold-400 text-sm"></i>
+                        <span>تغيير اللوجو</span>
+                    </button>
+
                     <button onclick="openQrModal()" class="hidden md:flex px-3.5 py-2 rounded-xl text-xs font-extrabold bg-gold-500 hover:bg-gold-400 text-isef-900 transition items-center gap-1.5 shadow-sm cursor-pointer">
                         <i class="fas fa-qrcode text-sm"></i>
                         <span>QR المحكمين وربط الشيت</span>
@@ -488,6 +501,7 @@
                     </div>
 
                     <div class="hidden print-only p-4 text-center border-b border-slate-300">
+                        <img id="print-table-logo" src="" alt="شعار المعرض" class="hidden h-16 mx-auto mb-2 object-contain">
                         <h2 class="text-xl font-black">معرض قطاع شرق القاهرة للعلوم والهندسة (ISEF)</h2>
                         <p class="text-sm text-slate-600 mt-1">كشف النتائج النهائية وترتيب المشاريع المعتمدة</p>
                     </div>
@@ -694,6 +708,43 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL 6: CHANGE LOGO MODAL ==================== -->
+    <div id="logo-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-isef-900 text-white px-5 py-4 flex items-center justify-between">
+                <h3 class="font-extrabold text-sm sm:text-base flex items-center gap-2">
+                    <i class="fas fa-image text-gold-400"></i>
+                    <span>تغيير شعار المعرض (اللوجو)</span>
+                </h3>
+                <button onclick="closeLogoModal()" class="text-slate-300 hover:text-white text-lg cursor-pointer p-1"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div class="flex flex-col items-center justify-center bg-slate-50 border-2 border-dashed border-slate-300 rounded-2xl p-4">
+                    <img id="modal-logo-preview" src="" alt="معاينة اللوجو" class="hidden h-24 w-24 object-contain rounded-xl bg-white p-1.5 shadow-sm border border-slate-200 mb-2">
+                    <div id="modal-logo-placeholder" class="w-16 h-16 rounded-2xl bg-isef-100 text-isef-700 flex items-center justify-center text-3xl mb-2">
+                        <i class="fas fa-atom"></i>
+                    </div>
+                    <span class="text-xs font-bold text-slate-500">يظهر الشعار في أعلى المنصة وفي الاستمارات المطبوعة</span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-700 mb-1.5">اختر صورة الشعار من جهازك أو موبايلك:</label>
+                    <input type="file" id="logo-file-input" accept="image/*" onchange="handleLogoFileUpload(event)"
+                        class="block w-full text-xs text-slate-600 file:ml-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-extrabold file:bg-isef-800 file:text-white hover:file:bg-isef-900 cursor-pointer border border-slate-200 rounded-xl p-2 bg-slate-50">
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="resetDefaultLogo()" class="px-3.5 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold transition cursor-pointer">
+                        <i class="fas fa-rotate-left ml-1"></i> استعادة الأيقونة الافتراضية
+                    </button>
+                    <button type="button" onclick="closeLogoModal()" class="px-5 py-2.5 rounded-xl bg-isef-800 hover:bg-isef-900 text-white text-xs font-extrabold transition cursor-pointer">
+                        حفظ وإغلاق
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== JAVASCRIPT LOGIC & DATA ==================== -->
     <script>
         const DEFAULT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbz8aL_bN6n_nK-nU0sN0V5T6n1P7y9K3f2G8h4J5k6L7m8N9o0P1q2R3s4T5u6V7w8X/exec";
@@ -888,6 +939,7 @@
         const STORAGE_KEY_EVALS = 'isef_east_cairo_evaluations_v2';
         const STORAGE_KEY_WEBHOOK = 'isef_east_cairo_webhook_v2';
         const STORAGE_KEY_JUDGE_CODES = 'isef_east_cairo_judge_codes_v2';
+        const STORAGE_KEY_LOGO = 'isef_east_cairo_custom_logo_v1';
         const JUDGE_SESSION_KEY = 'isef_east_cairo_active_judge_v2';
         const DEVICE_FP_KEY = 'isef_east_cairo_device_fingerprint_v1';
         const LOCAL_LOCKS_KEY = 'isef_east_cairo_local_locks_v1';
@@ -908,12 +960,103 @@
             projects: [],
             evaluations: [],
             judgeCodes: {},
+            customLogo: '',
             activeJudge: null,
             selectedProjectCode: null,
             currentRubricType: 'SCI',
             currentScores: { c1: 0, c2: 0, c3: 0, c4: 0, c5: 0, c6: 0 },
             adminUnlocked: false,
             sheetWebhookUrl: ''
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            applyCustomLogo();
+            populateCategoryDropdowns();
+            updateGlobalCounters();
+            renderJudgeWorkspace();
+            setupQrModalData();
+        });
+
+        function loadState() {
+            const savedProjects = localStorage.getItem(STORAGE_KEY_PROJECTS);
+            state.projects = savedProjects ? JSON.parse(savedProjects) : [...DEFAULT_PROJECTS];
+
+            const savedJudgeCodes = localStorage.getItem(STORAGE_KEY_JUDGE_CODES);
+            state.judgeCodes = savedJudgeCodes ? JSON.parse(savedJudgeCodes) : { ...DEFAULT_JUDGE_CODES };
+
+            const savedEvals = localStorage.getItem(STORAGE_KEY_EVALS);
+            state.evaluations = savedEvals ? JSON.parse(savedEvals) : [];
+
+            state.customLogo = localStorage.getItem(STORAGE_KEY_LOGO) || '';
+            state.sheetWebhookUrl = localStorage.getItem(STORAGE_KEY_WEBHOOK) || DEFAULT_WEBHOOK_URL;
+            const savedJudge = localStorage.getItem(JUDGE_SESSION_KEY);
+            if (savedJudge) state.activeJudge = JSON.parse(savedJudge);
+        }
+
+        function applyCustomLogo() {
+            const headerImg = document.getElementById('header-logo-img');
+            const headerIcon = document.getElementById('header-logo-icon');
+            const printTableLogo = document.getElementById('print-table-logo');
+            const modalPreview = document.getElementById('modal-logo-preview');
+            const modalPlaceholder = document.getElementById('modal-logo-placeholder');
+
+            if (state.customLogo) {
+                if (headerImg) { headerImg.src = state.customLogo; headerImg.classList.remove('hidden'); }
+                if (headerIcon) headerIcon.classList.add('hidden');
+                if (printTableLogo) { printTableLogo.src = state.customLogo; printTableLogo.classList.remove('hidden'); }
+                if (modalPreview) { modalPreview.src = state.customLogo; modalPreview.classList.remove('hidden'); }
+                if (modalPlaceholder) modalPlaceholder.classList.add('hidden');
+            } else {
+                if (headerImg) { headerImg.src = ''; headerImg.classList.add('hidden'); }
+                if (headerIcon) headerIcon.classList.remove('hidden');
+                if (printTableLogo) { printTableLogo.src = ''; printTableLogo.classList.add('hidden'); }
+                if (modalPreview) { modalPreview.src = ''; modalPreview.classList.add('hidden'); }
+                if (modalPlaceholder) modalPlaceholder.classList.remove('hidden');
+            }
+        }
+
+        window.openLogoModal = function() {
+            applyCustomLogo();
+            document.getElementById('logo-modal').classList.remove('hidden');
+        };
+
+        window.closeLogoModal = function() {
+            document.getElementById('logo-modal').classList.add('hidden');
+        };
+
+        window.handleLogoFileUpload = function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxSize = 240;
+                    let w = img.width, h = img.height;
+                    if (w > h && w > maxSize) { h = Math.round(h * maxSize / w); w = maxSize; }
+                    else if (h > maxSize) { w = Math.round(w * maxSize / h); h = maxSize; }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    const compressedDataUrl = canvas.toDataURL('image/png');
+                    state.customLogo = compressedDataUrl;
+                    localStorage.setItem(STORAGE_KEY_LOGO, compressedDataUrl);
+                    applyCustomLogo();
+                    showToast('تم تغيير شعار المعرض (اللوجو) بنجاح!', 'success');
+                };
+                img.src = evt.target.result;
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.resetDefaultLogo = function() {
+            state.customLogo = '';
+            localStorage.removeItem(STORAGE_KEY_LOGO);
+            applyCustomLogo();
+            showToast('تمت استعادة الشعار الافتراضي', 'info');
         };
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -1532,6 +1675,7 @@
             printBody.innerHTML = `
                 <div dir="rtl" style="font-family:'Cairo', sans-serif; color:#0f172a;">
                     <div style="text-align:center; border-bottom:2px solid #082f49; padding-bottom:10px; margin-bottom:14px;">
+                        ${state.customLogo ? `<img src="${state.customLogo}" style="height:62px; margin:0 auto 6px auto; display:block; object-fit:contain;">` : ''}
                         <h2 style="font-size:19px; font-weight:900; color:#082f49; margin:0;">معرض القاهرة للعلوم والهندسة (ISEF) — قطاع شرق القاهرة</h2>
                         <div style="display:inline-block; margin-top:6px; padding:3px 14px; background:#e0f2fe; color:#082f49; border:1px solid #0284c7; border-radius:6px; font-weight:800; font-size:13px;">
                             استمارة تحكيم رسمية: ${rubricObj.label}
