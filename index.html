@@ -727,237 +727,253 @@
 
     <!-- ==================== JAVASCRIPT LOGIC & DATA ==================== -->
     <script>
-        const DEFAULT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbz8aL_bN6n_nK-nU0sN0V5T6n1P7y9K3f2G8h4J5k6L7m8N9o0P1q2R3s4T5u6V7w8X/exec";
+        // نظام تخزين آمن يعمل حتى داخل نافذة المعاينة (iframe) إذا كان localStorage محظوراً
+        const memoryStore = {};
+        const safeStorage = {
+            getItem(key) {
+                try { return window.localStorage.getItem(key); }
+                catch (e) { return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null; }
+            },
+            setItem(key, val) {
+                memoryStore[key] = String(val);
+                try { window.localStorage.setItem(key, String(val)); } catch (e) {}
+            },
+            removeItem(key) {
+                delete memoryStore[key];
+                try { window.localStorage.removeItem(key); } catch (e) {}
+            }
+        };
 
-        const DEFAULT_PROJECTS = [
-            { code: "EBED-01", title: "بوابة جراج ذكية (Smart Parking Gate)", category: "EBED - الأنظمة المدمجة (Embedded Systems)", students: "جنى أحمد محمد منصور", school: "مدرسة الرائد للغات", administration: "إدارة النزهة" },
-            { code: "BMED-01", title: "صديقي المختلف (My Different Friend)", category: "BMED - العلوم الطبية والصحية (Biomedical & Health Sciences)", students: "كارن محمد طلبة رياض الجزار", school: "مدرسة الرائد للغات", administration: "إدارة النزهة" },
-            { code: "BEHA-01", title: "الحروف المختلفة (مرض الديسلكسيا)", category: "BEHA - العلوم السلوكية والاجتماعية (Behavioral & Social Sciences)", students: "جنى أحمد محمد كامل فرغلي", school: "مدرسة الرائد للغات", administration: "إدارة النزهة" },
-            { code: "TMED-01", title: "حياة بدون قيود سكرية (Life without diabetes restriction)", category: "TMED - العلوم الطبية الانتقالية (Translational Medical Science)", students: "هنا أحمد عبد العزيز ، سلمى محمد شعبان", school: "مدرسة الرائد للغات", administration: "إدارة النزهة" },
-            { code: "BMED-02", title: "الكبسولة الذكية (Smart Capsule)", category: "BMED - العلوم الطبية والصحية (Biomedical & Health Sciences)", students: "ملك عبد الرحمن محمد راضي", school: "مدرسة الرائد للغات", administration: "إدارة النزهة" },
-            { code: "ROBO-01", title: "عربية إطفاء حريق ذكية (Smart Fire Truck)", category: "ROBO - الروبوتات والآلات الذكية (Robotics and Intelligent Machines)", students: "علي أحمد علي عدلي غالي", school: "مدرسة الرائد للغات", administration: "إدارة النزهة" },
-            { code: "ROBO-02", title: "روبوت كاسحة الألغام (Minesweeper Robot)", category: "ROBO - الروبوتات والآلات الذكية (Robotics and Intelligent Machines)", students: "لانا محمود أمين ، لامار محمود أمين", school: "مدرسة الرائد للغات المتكاملة", administration: "إدارة النزهة" },
-            { code: "BMED-03", title: "نظام ذكي للتنبؤ المبكر بنوبات الصرع (Early Seizure Prediction)", category: "BMED - العلوم الطبية والصحية (Biomedical & Health Sciences)", students: "رودينا عزام علي أحمد", school: "أبو زهرة الإسلامية", administration: "إدارة النزهة" },
-            { code: "BMED-04", title: "خاتم ذكي لمساعدة مرضى السكر (Intelligent Ring I.R.D)", category: "BMED - العلوم الطبية والصحية (Biomedical & Health Sciences)", students: "نور مجدي الحبشي ، ريتاج أحمد جميل", school: "يوسف السباعي الثانوية بنات", administration: "إدارة النزهة" },
-            { code: "CBIO-01", title: "دراسات في الهندسة الطبية الحيوية (Bio-Medical Engineering)", category: "CBIO - البيولوجيا الحاسوبية والمعلوماتية الحيوية (Computational Biology)", students: "نور محمد جاد المولى", school: "مدرسة سان رايز للغات", administration: "إدارة النزهة" },
-            { code: "SOFT-01", title: "تطبيق متقدم لمساعدة الطلاب أثناء دراستهم (Smart Study Assistant)", category: "SOFT - برمجيات الأنظمة (Systems Software)", students: "لمار مصطفى حسن ، يوسف صالح مرسي", school: "يوسف السباعي الثانوية / إسلام مشهور", administration: "إدارة النزهة" },
-            { code: "CBIO-02", title: "أنت طبيب نفسك (Be Your Own Doctor)", category: "CBIO - البيولوجيا الحاسوبية والمعلوماتية الحيوية (Computational Biology)", students: "عبد الله أحمد عبد المعز", school: "مدرسة سان رايز للغات", administration: "إدارة النزهة" },
-            { code: "ROBO-03", title: "روبو هج (ROBO-HUG: From Plastic to Pulse Soul)", category: "ROBO - الروبوتات والآلات الذكية (Robotics and Intelligent Machines)", students: "رؤى بسيوني أحمد ، ريماس عمرو فؤاد", school: "مدرسة الرائد للغات المتكاملة", administration: "إدارة النزهة" },
-            { code: "ANIM-01", title: "لقاح مطور للحيوانات الأليفة (A Better Vaccination for Dogs)", category: "ANIM - علوم الحيوان (Animal Sciences)", students: "عبد المعز أحمد عبد المعز", school: "مدرسة سان رايز للغات", administration: "إدارة النزهة" },
-            { code: "BMED-05", title: "بصير - نظام متكامل لمساعدة كبار السن والمكفوفين (BASEER)", category: "BMED - العلوم الطبية والصحية (Biomedical & Health Sciences)", students: "ياسين عبد الحي كمال", school: "طبري شيراتون الثانوية", administration: "إدارة النزهة" },
-            { code: "EGSD-01", title: "تنظيف الألواح الشمسية ذاتياً (Smart Solar Panel Cleaner)", category: "EGSD - الطاقة: المواد والتصميم المستدام (Energy: Sustainable Materials)", students: "مايكل مجدي سعيد إسحق", school: "طبري شيراتون الثانوية", administration: "إدارة النزهة" },
-            { code: "BMED-06", title: "نظام حذاء ذكي لمساعدة ذوي الإعاقة البصرية (SmartStep)", category: "BMED - العلوم الطبية والصحية (Biomedical & Health Sciences)", students: "إياد هشام محمد ، محمود محمد محمود", school: "جمال عبد الناصر الرسمية المتميزة", administration: "إدارة النزهة" },
-            { code: "ROBO-04", title: "روبوت الكشف عن المعادن والألغام (Metal Detector Robot)", category: "ROBO - الروبوتات والآلات الذكية (Robotics and Intelligent Machines)", students: "آدم سامح ، سيف محمد", school: "مدرسة سان رايز للغات", administration: "إدارة النزهة" },
-            { code: "EBED-02", title: "جهاز ذكي لاكتشاف تسرب الغاز والوقاية من الحرائق", category: "EBED - الأنظمة المدمجة (Embedded Systems)", students: "مريم طارق عبد الحميد", school: "مدرسة السيدة خديجة للغات", administration: "إدارة النزهة" },
-            { code: "ENEV-01", title: "وحدة معالجة وتحلية المياه باستخدام الطاقة الشمسية", category: "ENEV - الهندسة البيئية (Environmental Engineering)", students: "عمر خالد إبراهيم ، زياد وليد", school: "مدرسة النزهة للغات", administration: "إدارة النزهة" },
-            { code: "SOFT-02", title: "منصة الذكاء الاصطناعي للكشف المبكر عن أورام الجلد", category: "SOFT - برمجيات الأنظمة (Systems Software)", students: "سارة محمود عبد الفتاح", school: "مدرسة سانت فاتيما للغات", administration: "إدارة النزهة" },
-            { code: "EBED-03", title: "نظام الري الذكي الموفر للمياه باستخدام إنترنت الأشياء", category: "EBED - الأنظمة المدمجة (Embedded Systems)", students: "يوسف أحمد كمال", school: "مدرسة المستقبل الرسمية المتميزة", administration: "إدارة النزهة" },
-            { code: "ENEV-02", title: "إعادة تدوير المخلفات البلاستيكية لإنتاج وقود حيوي", category: "ENEV - الهندسة البيئية (Environmental Engineering)", students: "نور الدين هاني ، كريم أشرف", school: "مدرسة مصر الحديثة", administration: "إدارة النزهة" },
-            { code: "BEHA-02", title: "أثر الألعاب التعليمية التفاعلية على علاج تشتت الانتباه", category: "BEHA - العلوم السلوكية والاجتماعية (Behavioral & Social Sciences)", students: "ملك شريف حسن", school: "مدرسة سان جورج", administration: "إدارة النزهة" },
-            { code: "EGSD-02", title: "توليد الطاقة الكهربائية من حركة المشاة (Piezoelectric Tiles)", category: "EGSD - الطاقة: المواد والتصميم المستدام (Energy: Sustainable Materials)", students: "أحمد ياسر محمد ، علي حسام", school: "مدرسة السلام المتطورة", administration: "إدارة النزهة" },
-            { code: "SOFT-03", title: "تطبيق الكشف المبكر عن إجهاد السائقين بالرؤية الحاسوبية", category: "SOFT - برمجيات الأنظمة (Systems Software)", students: "ياسمين عادل محمود", school: "مدرسة العروبة للغات", administration: "إدارة مصر الجديدة" },
-            { code: "ROBO-05", title: "ذراع روبوتية ذكية لفرز النفايات الطبية تلقائياً", category: "ROBO - الروبوتات والآلات الذكية (Robotics and Intelligent Machines)", students: "مهند تامر سعيد ، عمر هيثم", school: "مدرسة الطبري الثانوية بنين", administration: "إدارة مصر الجديدة" },
-            { code: "BMED-07", title: "جهاز مراقبة العلامات الحيوية لمرضى القلب عن بُعد", category: "BMED - العلوم الطبية والصحية (Biomedical & Health Sciences)", students: "نيرة أشرف إبراهيم", school: "مدرسة مصر الجديدة الثانوية بنات", administration: "إدارة مصر الجديدة" },
-            { code: "ENEV-03", title: "فلتر نانومتري لتنقية عوادم المصانع من ثاني أكسيد الكربون", category: "ENEV - الهندسة البيئية (Environmental Engineering)", students: "سلمى أيمن عبد الله ، حبيبة طارق", school: "مدرسة راهبات الأرمن الكاثوليك", administration: "إدارة مصر الجديدة" },
-            { code: "EBED-04", title: "منظومة إشارات مرور ذكية لإعطاء الأولوية لسيارات الإسعاف", category: "EBED - الأنظمة المدمجة (Embedded Systems)", students: "حمزة محمد فتحي", school: "مدرسة سان مارك للغات", administration: "إدارة مصر الجديدة" },
-            { code: "CHEM-01", title: "تحضير أغشية حيوية قابلة للتحلل من قشور الروبيان", category: "CHEM - الكيمياء وعلوم المواد (Chemistry & Materials Science)", students: "فريدة وائل مصطفى", school: "مدرسة ليسيه الحرية بمصر الجديدة", administration: "إدارة مصر الجديدة" },
-            { code: "EGSD-03", title: "نظام تتبع الشمس ثنائي المحور لزيادة كفاءة الخلايا الكهروضوئية", category: "EGSD - الطاقة: المواد والتصميم المستدام (Energy: Sustainable Materials)", students: "زياد عمرو محمد ، مصطفى خالد", school: "مدرسة الشهيد هشام بركات", administration: "إدارة مصر الجديدة" },
-            { code: "BEHA-03", title: "تحليل تأثير استخدام الذكاء الاصطناعي التوليدي على مهارات التفكير النقدي", category: "BEHA - العلوم السلوكية والاجتماعية (Behavioral & Social Sciences)", students: "جودي محمد سامي", school: "مدرسة كلية السلام للغات", administration: "إدارة مصر الجديدة" },
-            { code: "SOFT-04", title: "مترجم فوري للغة الإشارة العربية باستخدام التعلم العميق", category: "SOFT - برمجيات الأنظمة (Systems Software)", students: "أدهم شريف حسين ، نورهان وليد", school: "مدرسة الميرديديو", administration: "إدارة مصر الجديدة" },
-            { code: "PLNT-01", title: "استخدام المستخلصات الطحلبية كسماد حيوي مقاوم للملوحة", category: "PLNT - علوم النبات والأحياء (Plant & Biological Sciences)", students: "مريم حسام الدين", school: "مدرسة مصر الجديدة النموذجية", administration: "إدارة مصر الجديدة" },
-            { code: "ROBO-06", title: "غواصة آلية مصغرة لفحص جودة المياه والكشف عن التلوث", category: "ROBO - الروبوتات والآلات الذكية (Robotics and Intelligent Machines)", students: "كريم محمد نبيل ، طارق أحمد", school: "مدرسة سانت كلير", administration: "إدارة مصر الجديدة" },
-            { code: "TMED-02", title: "تطوير لاصقة جلدية ذكية لقياس مستوى الجلوكوز بدون وخز", category: "TMED - العلوم الطبية الانتقالية (Translational Medical Science)", students: "دانة علاء الدين", school: "مدرسة القلب المقدس", administration: "إدارة مصر الجديدة" },
-            { code: "EBED-05", title: "خوذة ذكية لعمال البناء للإنذار المبكر من السقوط والغازات السامة", category: "EBED - الأنظمة المدمجة (Embedded Systems)", students: "باسل أحمد رضا", school: "مدرسة عبد العزيز جاويش", administration: "إدارة مصر الجديدة" },
-            { code: "ENBM-01", title: "طرف صناعي علوي منخفض التكلفة يعمل بالإشارات العضلية (EMG)", category: "ENBM - الهندسة الطبية الحيوية (Biomedical Engineering)", students: "عبد الرحمن خالد ، سيف الدين طارق", school: "مدرسة المتفوقين للعلوم والتكنولوجيا (STEM)", administration: "إدارة شرق مدينة نصر" },
-            { code: "SOFT-05", title: "نظام ذكي لإدارة شبكات الكهرباء وتقليل الفاقد باستخدام تعلم الآلة", category: "SOFT - برمجيات الأنظمة (Systems Software)", students: "منة الله ياسر محمد", school: "مدرسة المنهل الخاصة للغات", administration: "إدارة شرق مدينة نصر" },
-            { code: "ENEV-04", title: "استخلاص الهيدروجين الأخضر من مياه الصرف الصحي المعالجة", category: "ENEV - الهندسة البيئية (Environmental Engineering)", students: "يوسف علاء محمود ، أحمد إبراهيم", school: "مدرسة طلائع الكمال للغات", administration: "إدارة شرق مدينة نصر" },
-            { code: "BMED-08", title: "تطبيق تشخيص اعتلال الشبكية السكري عبر صور قاع العين", category: "BMED - العلوم الطبية والصحية (Biomedical & Health Sciences)", students: "سلمى هشام عبد العزيز", school: "مدرسة الواحة للغات", administration: "إدارة شرق مدينة نصر" },
-            { code: "ROBO-07", title: "روبوت زراعي ذاتي القيادة لاكتشاف أمراض أوراق المحاصيل", category: "ROBO - الروبوتات والآلات الذكية (Robotics and Intelligent Machines)", students: "أنس محمد عبد الرحمن ، مازن أشرف", school: "مدرسة منارة القاهرة للغات", administration: "إدارة شرق مدينة نصر" },
-            { code: "CHEM-02", title: "تصنيع طلاء عازل للحرارة من مخلفات قشور الأرز والسيليكا", category: "CHEM - الكيمياء وعلوم المواد (Chemistry & Materials Science)", students: "ندى طارق حسن", school: "مدرسة الزهراء للغات", administration: "إدارة شرق مدينة نصر" },
-            { code: "EGSD-04", title: "توربينة رياح رأسية مدمجة للعمل في المناطق الحضرية منخفضة الرياح", category: "EGSD - الطاقة: المواد والتصميم المستدام (Energy: Sustainable Materials)", students: "إسلام مجدي السيد", school: "مدرسة عباس العقاد الثانوية بنين", administration: "إدارة شرق مدينة نصر" },
-            { code: "CBIO-03", title: "التنبؤ بالتفاعلات الدوائية الضارة باستخدام الشبكات العصبية البيانية", category: "CBIO - البيولوجيا الحاسوبية والمعلوماتية الحيوية (Computational Biology)", students: "رنا وليد فاروق", school: "مدرسة فيوتشر للغات", administration: "إدارة شرق مدينة نصر" },
-            { code: "EBED-06", title: "نظام إنذار مبكر للسيول والانهيارات الأرضية بالاستشعار عن بُعد", category: "EBED - الأنظمة المدمجة (Embedded Systems)", students: "محمد عماد الدين ، علي مصطفى", school: "مدرسة الفتح الخاصة", administration: "إدارة شرق مدينة نصر" },
-            { code: "BEHA-04", title: "برنامج تأهيلي رقمي لتحسين مهارات التواصل لدى أطفال التوحد", category: "BEHA - العلوم السلوكية والاجتماعية (Behavioral & Social Sciences)", students: "هاجر سامح محمود", school: "مدرسة الألسن الحديثة", administration: "إدارة شرق مدينة نصر" },
-            { code: "PHYS-01", title: "تحسين كفاءة التبريد الإشعاعي السلبي للمباني في المناخ الحار", category: "PHYS - الفيزياء والفلك (Physics and Astronomy)", students: "عمر شريف عبد المنعم", school: "مدرسة بريتش كولومبيا", administration: "إدارة شرق مدينة نصر" },
-            { code: "SOFT-06", title: "منصة أمن سيبراني لاكتشاف هجمات التصيد الاحتيالي بالذكاء الاصطناعي", category: "SOFT - برمجيات الأنظمة (Systems Software)", students: "ياسين هاني كمال ، مروان أحمد", school: "مدرسة القومية بالعباسية", administration: "إدارة غرب مدينة نصر" },
-            { code: "ENBM-02", title: "حاضنة أطفال مبتسرين ذكية مزودة بنظام تحكم تلقائي في الأكسجين", category: "ENBM - الهندسة الطبية الحيوية (Biomedical Engineering)", students: "آلاء محمد حسن", school: "مدرسة الشهيد رامي الجنجيهي", administration: "إدارة غرب مدينة نصر" },
-            { code: "ENEV-05", title: "إزالة المعادن الثقيلة من المياه الصناعية باستخدام الفحم الحيوي المعدل", category: "ENEV - الهندسة البيئية (Environmental Engineering)", students: "شهد خالد محمود ، يارا أيمن", school: "مدرسة مصطفى كامل الثانوية", administration: "إدارة غرب مدينة نصر" },
-            { code: "ROBO-08", title: "طائرة بدون طيار (Drone) لمكافحة حرائق الأبراج العالية", category: "ROBO - الروبوتات والآلات الذكية (Robotics and Intelligent Machines)", students: "أحمد عصام الدين", school: "مدرسة الشيخ زايد الرسمية المتميزة", administration: "إدارة غرب مدينة نصر" },
-            { code: "PLNT-02", title: "تحفيز إنبات البذور في الأراضي الصحراوية باستخدام البلازما الباردة", category: "PLNT - علوم النبات والأحياء (Plant & Biological Sciences)", students: "مريم أشرف سعيد", school: "مدرسة السيدة عائشة الثانوية بنات", administration: "إدارة غرب مدينة نصر" },
-            { code: "EBED-07", title: "صندوق دواء ذكي لكبار السن للتنبيه بالمواعيد ومراقبة الالتزام", category: "EBED - الأنظمة المدمجة (Embedded Systems)", students: "محمود إبراهيم علي ، حسن محمد", school: "مدرسة النصر الرسمية لغات", administration: "إدارة غرب مدينة نصر" },
-            { code: "MATH-01", title: "نموذج رياضي للتنبؤ بانتشار الأوبئة وتحسين توزيع اللقاحات", category: "MATH - الرياضيات وعلوم البيانات (Mathematics & Data Science)", students: "نورين تامر عبد الله", school: "مدرسة الحديثة للغات", administration: "إدارة غرب مدينة نصر" },
-            { code: "EGSD-05", title: "بطارية صديقة للبيئة قائمة على أيونات الزنك والمواد الكربونية", category: "EGSD - الطاقة: المواد والتصميم المستدام (Energy: Sustainable Materials)", students: "بلال محمد فتحي", school: "مدرسة ابن النفيس الثانوية", administration: "إدارة غرب مدينة نصر" },
-            { code: "BMED-09", title: "جهاز تحليل نبرة الصوت للكشف المبكر عن اضطرابات الأحبال الصوتية", category: "BMED - العلوم الطبية والصحية (Biomedical & Health Sciences)", students: "جنى وليد سيد", school: "مدرسة رويال للغات", administration: "إدارة غرب مدينة نصر" },
-            { code: "SOFT-07", title: "نظام ذكي لتحسين مسارات سيارات جمع القمامة في الأحياء السكنية", category: "SOFT - برمجيات الأنظمة (Systems Software)", students: "خالد مصطفى أحمد ، عمر طارق", school: "مدرسة السلام الثانوية بنين", administration: "إدارة السلام التعليمية" },
-            { code: "ENEV-06", title: "إنتاج طوب بناء خفيف وعازل من مخلفات الهدم والبلاستيك المعاد تدويره", category: "ENEV - الهندسة البيئية (Environmental Engineering)", students: "أسماء محمود إبراهيم", school: "مدرسة أم المؤمنين الثانوية بنات", administration: "إدارة السلام التعليمية" },
-            { code: "EBED-08", title: "جهاز مراقبة جودة الهواء الداخلي وتنقية الغبار الدقيق تلقائياً", category: "EBED - الأنظمة المدمجة (Embedded Systems)", students: "يوسف محمد سعيد", school: "مدرسة جمال عبد الناصر الثانوية", administration: "إدارة السلام التعليمية" },
-            { code: "ROBO-09", title: "روبوت إنقاذ للبحث عن المفقودين تحت الأنقاض بالموجات فوق الصوتية", category: "ROBO - الروبوتات والآلات الذكية (Robotics and Intelligent Machines)", students: "سيف أحمد حسن ، كريم عادل", school: "مدرسة النهضة الرسمية المتميزة", administration: "إدارة السلام التعليمية" },
-            { code: "CHEM-03", title: "استخلاص صبغات طبيعية آمنة من المخلفات الزراعية للصناعات الغذائية", category: "CHEM - الكيمياء وعلوم المواد (Chemistry & Materials Science)", students: "فاطمة الزهراء علي", school: "مدرسة العبور الثانوية بنات", administration: "إدارة السلام التعليمية" },
-            { code: "EGSD-06", title: "نظام تسخين وتبريد هجين يعمل بالطاقة الحرارية الأرضية والشمسية", category: "EGSD - الطاقة: المواد والتصميم المستدام (Energy: Sustainable Materials)", students: "عبد الله سامي محمد", school: "مدرسة أحمد زويل الرسمية لغات", administration: "إدارة السلام التعليمية" },
-            { code: "BEHA-05", title: "تأثير الإضاءة الذكية على جودة النوم والتحصيل الدراسي لدى المراهقين", category: "BEHA - العلوم السلوكية والاجتماعية (Behavioral & Social Sciences)", students: "رحمة هشام فؤاد", school: "مدرسة الحرية الخاصة", administration: "إدارة السلام التعليمية" },
-            { code: "TMED-03", title: "ضمادة طبية ذكية يتغير لونها عند حدوث عدوى بكتيرية في الجروح", category: "TMED - العلوم الطبية الانتقالية (Translational Medical Science)", students: "منة محمد عبد العزيز", school: "مدرسة الشهيد مصطفى يسرى", administration: "إدارة السلام التعليمية" },
-            { code: "SOFT-08", title: "مساعد تعليمي تفاعلي بالواقع المعزز لتبسيط تجارب الكيمياء", category: "SOFT - برمجيات الأنظمة (Systems Software)", students: "معاذ خالد إبراهيم ، أيمن حسن", school: "مدرسة عين شمس الثانوية بنين", administration: "إدارة عين شمس التعليمية" },
-            { code: "ENEV-07", title: "منظومة متكاملة لتحلية مياه البحر باستخدام التقطير الغشائي الشمسي", category: "ENEV - الهندسة البيئية (Environmental Engineering)", students: "دينا أشرف محمود", school: "مدرسة عين شمس الثانوية بنات", administration: "إدارة عين شمس التعليمية" },
-            { code: "ROBO-10", title: "كرسي متحرك ذكي يتم التحكم به عبر حركة العين والرأس لذوي الشلل الرباعي", category: "ROBO - الروبوتات والآلات الذكية (Robotics and Intelligent Machines)", students: "مصطفى طارق علي ، محمد رضا", school: "مدرسة أحمد عرابي الثانوية", administration: "إدارة عين شمس التعليمية" },
-            { code: "EBED-09", title: "نظام الكشف المبكر عن أعطال المحولات الكهربائية ومنع احتراقها", category: "EBED - الأنظمة المدمجة (Embedded Systems)", students: "أحمد جمال عبد الناصر", school: "مدرسة الحلمية الثانوية بنين", administration: "إدارة عين شمس التعليمية" },
-            { code: "BMED-10", title: "تطبيق تقييم التوازن الحركي للوقاية من السقوط لدى كبار السن", category: "BMED - العلوم الطبية والصحية (Biomedical & Health Sciences)", students: "سارة سيد محمود", school: "مدرسة ابن خلدون المتكاملة", administration: "إدارة عين شمس التعليمية" },
-            { code: "ANIM-02", title: "نظام ذكي لمراقبة صحة الماشية والتنبؤ المبكر بالأمراض الوبائية", category: "ANIM - علوم الحيوان (Animal Sciences)", students: "حسام الدين وليد", school: "مدرسة المرج الثانوية بنين", administration: "إدارة المرج التعليمية" },
-            { code: "PLNT-03", title: "الزراعة المائية الذكية (Hydroponics) المدارة بالذكاء الاصطناعي", category: "PLNT - علوم النبات والأحياء (Plant & Biological Sciences)", students: "إيمان محمد فتحي ، آية طارق", school: "مدرسة المرج الثانوية بنات", administration: "إدارة المرج التعليمية" },
-            { code: "ENEV-08", title: "تحويل زيوت الطعام المستعملة إلى ديزل حيوي عالي الكفاءة", category: "ENEV - الهندسة البيئية (Environmental Engineering)", students: "محمود علاء حسين", school: "مدرسة مؤسسة الزكاة الثانوية", administration: "إدارة المرج التعليمية" },
-            { code: "EBED-10", title: "نظام أمان ذكي لحافلات المدارس لمنع نسيان الأطفال ومراقبة السرعة", category: "EBED - الأنظمة المدمجة (Embedded Systems)", students: "تسنيم أحمد كمال ، ملك هشام", school: "مدرسة الفاروق عمر الرسمية لغات", administration: "إدارة المرج التعليمية" }
-        ];
+        const DEFAULT_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbz8aL_bN6n_nK-nU0sN0V5T6n1P7y9K3f2G8h4J5k6L7m8N9o0P1q2R3s4T5u6V7w8X/exec";
+        const STORAGE_KEY_PROJECTS = 'isef_east_cairo_projects_v1';
+        const STORAGE_KEY_EVALS = 'isef_east_cairo_evals_v1';
+        const STORAGE_KEY_WEBHOOK = 'isef_east_cairo_webhook_v1';
+        const STORAGE_KEY_JUDGE_CODES = 'isef_east_cairo_judge_codes_v1';
+        const STORAGE_KEY_LOGO = 'isef_east_cairo_logo_v1';
+        const JUDGE_SESSION_KEY = 'isef_east_cairo_active_judge_v1';
+        const DEVICE_FP_KEY = 'isef_east_cairo_device_fp_v1';
+        const LOCAL_LOCKS_KEY = 'isef_east_cairo_local_locks_v1';
+        const ADMIN_PIN = '1324';
+
+        function getDeviceFingerprint() {
+            let fp = safeStorage.getItem(DEVICE_FP_KEY);
+            if (!fp) {
+                fp = 'DEV-' + Date.now().toString(36) + '-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+                safeStorage.setItem(DEVICE_FP_KEY, fp);
+            }
+            return fp;
+        }
+        const CURRENT_DEVICE_ID = getDeviceFingerprint();
+
+        const DEFAULT_JUDGE_CODES = {
+            "101": { code: "101", name: "د. سارة محمود", role: "الذكاء الاصطناعي والبحث العلمي", category: "SOFT" },
+            "102": { code: "102", name: "د/ علي إيهاب", role: "Soft - EBED - ROBO", category: "SOFT" },
+            "103": { code: "103", name: "هاني صبحي", role: "البرمجة", category: "SOFT" },
+            "104": { code: "104", name: "هدى أحمد محمود", role: "برمجة", category: "SOFT" },
+            "105": { code: "105", name: "رشا محمد نور الدين", role: "برمجة", category: "SOFT" },
+            "106": { code: "106", name: "د. لمياء ذكي محمد", role: "أستاذ مساعد هندسة القاهرة", category: "ROBO" },
+            "107": { code: "107", name: "منى عبد الفتاح السيد", role: "إلكترونيات", category: "ROBO" },
+            "108": { code: "108", name: "فايزة أحمد", role: "إلكترونيات", category: "ROBO" },
+            "109": { code: "109", name: "لبنى عبد العزيز", role: "هندسة اتصالات", category: "EBED" },
+            "110": { code: "110", name: "إكرام محمد", role: "هندسة", category: "EBED" },
+            "111": { code: "111", name: "رباب أحمد", role: "هندسة", category: "EBED" },
+            "112": { code: "112", name: "د. هالة أبو النجا حسين", role: "المركز القومي للبحوث", category: "ENBM" },
+            "113": { code: "113", name: "د. هشام عبد الباري", role: "البحث العلمي والتكنولوجيا", category: "ENBM" },
+            "114": { code: "114", name: "أسماء السعيد", role: "بحث علمي", category: "ENBM" },
+            "115": { code: "115", name: "مي إبراهيم", role: "هندسة", category: "ENBM" },
+            "116": { code: "116", name: "د. محمد السيد حسن قيشاوي", role: "أستاذ مساعد معهد بحوث البترول", category: "ENBM" },
+            "117": { code: "117", name: "أ.د. رشا سمير محمد كمال", role: "أستاذ بمعهد بحوث البترول", category: "ENBM" },
+            "118": { code: "118", name: "د. إيمان عمر عبد الرحيم طه", role: "أستاذ مساعد بمعهد بحوث البترول", category: "ENBM" },
+            "119": { code: "119", name: "د. محمود فتحي مبارك", role: "أستاذ مساعد معهد بحوث البترول", category: "MATS" },
+            "120": { code: "120", name: "أ.د.م/ حنان عبد الغني عبد اللاه أحمد", role: "أستاذ باحث مساعد معهد بحوث البترول", category: "MATS" },
+            "121": { code: "121", name: "د. أسماء أحمد عامر", role: "أستاذ مساعد معهد بحوث البترول", category: "MATS" },
+            "122": { code: "122", name: "أميرة عبد الفتاح", role: "هندسة مدني", category: "ETMK" },
+            "123": { code: "123", name: "منيرة جمال", role: "هندسة", category: "ETMK" },
+            "124": { code: "124", name: "السيد إبراهيم", role: "فيزياء", category: "ETMK" },
+            "125": { code: "125", name: "د. شيرين مصطفى", role: "الكيمياء", category: "CHEM" },
+            "126": { code: "126", name: "إيمان الصاوي", role: "كيمياء", category: "CHEM" },
+            "127": { code: "127", name: "د. محمد حسن فرج محمد", role: "باحث بمعهد بحوث البترول", category: "CHEM" },
+            "128": { code: "128", name: "د. إيناس أمضيها إسماعيل عبد الصمد", role: "أستاذ مساعد معهد بحوث البترول", category: "PLNT" },
+            "129": { code: "129", name: "أيمن مجدي", role: "فيزياء", category: "PLNT" },
+            "130": { code: "130", name: "عميد كامل", role: "فيزياء", category: "PLNT" }
+        };
 
         const RUBRICS = {
             SCI: {
                 type: 'SCI',
-                label: 'بحث علمي',
+                label: 'استمارة بحث علمي',
                 criteria: [
-                    { id: 'c1', name: 'سؤال البحث (المشكلة)', max: 10, desc: '• غرض واضح ومركز / دقيق • يوضح إمكانية مساهمته في مجال الدراسة • قابل للاختبار باستخدام الأساليب العلمية', levels: { weak: '3 - 0', avg: '6 - 4', good: '8 - 7', exc: '10 - 9' } },
-                    { id: 'c2', name: 'التصميم والمنهجية', max: 15, desc: '• تصميم جيد للخطة وطرق جمع البيانات • المتغيرات والضوابط محددة ومناسبة وكاملة', levels: { weak: '4 - 0', avg: '9 - 5', good: '13 - 10', exc: '15 - 14' } },
-                    { id: 'c3', name: 'التنفيذ / جمع البيانات وتحليلها وتفسيرها', max: 20, desc: '• جمع وتحليل البيانات بصورة منهجية علمية • النتائج قابلة لتكرار قياسها • استخدام جيد للطرق الإحصائية والرياضية', levels: { weak: '6 - 0', avg: '12 - 7', good: '16 - 13', exc: '20 - 17' } },
-                    { id: 'c4', name: 'الإبداع', max: 20, desc: '• المشروع يوضح إبداعاً متميزاً في واحد أو أكثر من المعايير المذكورة أعلاه', levels: { weak: '6 - 0', avg: '12 - 7', good: '16 - 13', exc: '20 - 17' } },
-                    { id: 'c5', name: 'لوحة العرض', max: 10, desc: '• ترتيب منطقي ومتسلسل للمادة العلمية • وضوح الرسومات والأشكال البيانية • عرض الوثائق الداعمة للبحث (مراجع)', levels: { weak: '3 - 0', avg: '6 - 4', good: '8 - 7', exc: '10 - 9' } },
-                    { id: 'c6', name: 'المقابلة', max: 25, desc: '• ردود واضحة وموجزة على الأسئلة • فهم العلوم الأساسية • فهم جيد للنتائج • الاستقلالية • تقدير الأثر العلمي والاجتماعي والاقتصادي • تعاون الفريق', levels: { weak: '7 - 0', avg: '15 - 8', good: '20 - 16', exc: '25 - 21' } }
+                    { id: 'c1', name: 'سؤال البحث (المشكلة)', max: 10, desc: 'غرض واضح ومركز ودقيق، يوضح إمكانية مساهمته في مجال الدراسة وقابل للاختبار بالأساليب العلمية' },
+                    { id: 'c2', name: 'التصميم والمنهجية', max: 15, desc: 'تصميم جيد للخطة وطرق جمع البيانات، وتحديد المتغيرات والضوابط بشكل مناسب وكامل' },
+                    { id: 'c3', name: 'التنفيذ / جمع البيانات وتحليلها وتفسيرها', max: 20, desc: 'جمع وتحليل البيانات بصورة منهجية علمية، نتائج قابلة للتكرار، واستخدام جيد للطرق الإحصائية والرياضية' },
+                    { id: 'c4', name: 'الإبداع والابتكار', max: 20, desc: 'المشروع يوضح إبداعاً متميزاً في واحد أو أكثر من المعايير المذكورة أعلاه' },
+                    { id: 'c5', name: 'لوحة العرض', max: 10, desc: 'ترتيب منطقي ومتسلسل للمادة العلمية، وضوح الرسومات والأشكال البيانية، وعرض الوثائق الداعمة' },
+                    { id: 'c6', name: 'المقابلة الشخصية', max: 25, desc: 'ردود واضحة ومدروسة، فهم العلوم الأساسية والنتائج، الاستقلالية، وتقدير الأثر العلمي والاجتماعي' }
                 ]
             },
             ENG: {
                 type: 'ENG',
-                label: 'تصميم هندسي',
+                label: 'استمارة تصميم هندسي',
                 criteria: [
-                    { id: 'c1', name: 'سؤال البحث (المشكلة الهندسية)', max: 10, desc: '• وصف لاحتياج عملي أو مشكلة يجب حلها • تحديد معايير للحل المقترح وكذلك محدداته وقيوده', levels: { weak: '3 - 0', avg: '6 - 4', good: '8 - 7', exc: '10 - 9' } },
-                    { id: 'c2', name: 'التصميم والمنهجية', max: 15, desc: '• استكشاف بدائل لحل الصعوبات التي واجهت الباحث • تحديد الحل بشكل متكامل وواضح • تطوير نموذج أولي', levels: { weak: '4 - 0', avg: '9 - 5', good: '13 - 10', exc: '15 - 14' } },
-                    { id: 'c3', name: 'التنفيذ / البناء والاختبار', max: 20, desc: '• النموذج الأولي يتسق مع التصميم المستهدف • تم اختبار النموذج الأولي في ظروف مختلفة وعدة مرات • يظهر النموذج مهارة هندسية واكتمال العمل', levels: { weak: '6 - 0', avg: '12 - 7', good: '16 - 13', exc: '20 - 17' } },
-                    { id: 'c4', name: 'الإبداع', max: 20, desc: '• المشروع يوضح إبداعاً متميزاً في واحد أو أكثر من المعايير المذكورة أعلاه', levels: { weak: '6 - 0', avg: '12 - 7', good: '16 - 13', exc: '20 - 17' } },
-                    { id: 'c5', name: 'لوحة العرض', max: 10, desc: '• ترتيب منطقي ومتسلسل للمادة العلمية • وضوح الرسومات والأشكال البيانية • عرض الوثائق الداعمة للبحث (مراجع)', levels: { weak: '3 - 0', avg: '6 - 4', good: '8 - 7', exc: '10 - 9' } },
-                    { id: 'c6', name: 'المقابلة', max: 25, desc: '• ردود واضحة وموجزة على الأسئلة • فهم العلوم الأساسية • فهم جيد للنتائج • الاستقلالية • تقدير الأثر العلمي والاجتماعي والاقتصادي • تعاون الفريق', levels: { weak: '7 - 0', avg: '15 - 8', good: '20 - 16', exc: '25 - 21' } }
+                    { id: 'c1', name: 'سؤال البحث (المشكلة الهندسية)', max: 10, desc: 'وصف لاحتياج عملي أو مشكلة يجب حلها، وتحديد معايير للحل المقترح وكذلك محدداته وقيوده' },
+                    { id: 'c2', name: 'التصميم والمنهجية', max: 15, desc: 'استكشاف بدائل لحل الصعوبات التي واجهت الباحث، تحديد الحل بشكل متكامل وواضح، وتطوير نموذج أولي' },
+                    { id: 'c3', name: 'التنفيذ / البناء والاختبار', max: 20, desc: 'النموذج الأولي يتسق مع التصميم المستهدف، تم اختباره في ظروف مختلفة وعدة مرات ويظهر مهارة هندسية' },
+                    { id: 'c4', name: 'الإبداع والابتكار', max: 20, desc: 'المشروع يوضح إبداعاً متميزاً في واحد أو أكثر من المعايير المذكورة أعلاه' },
+                    { id: 'c5', name: 'لوحة العرض', max: 10, desc: 'ترتيب منطقي ومتسلسل للمادة العلمية، وضوح الرسومات والأشكال البيانية، وعرض الوثائق الداعمة' },
+                    { id: 'c6', name: 'المقابلة الشخصية', max: 25, desc: 'ردود واضحة ومدروسة، فهم العلوم الأساسية والنتائج، الاستقلالية، وتقدير الأثر العلمي والاقتصادي' }
                 ]
             }
         };
 
-        const DEFAULT_JUDGE_CODES = {
-            "101": { code: "101", name: "د. سارة محمود", role: "الذكاء الاصطناعي والبحث العلمي", category: "SOFT (1)" },
-            "102": { code: "102", name: "د/ علي إيهاب", role: "Soft - EBED - ROBO", category: "SOFT (2)" },
-            "103": { code: "103", name: "هاني صبحي", role: "البرمجة", category: "SOFT (3)" },
-            "104": { code: "104", name: "هدى أحمد محمود", role: "برمجة", category: "SOFT (4)" },
-            "105": { code: "105", name: "رشا محمد نور الدين", role: "برمجة (مُدمج م17 وم20)", category: "SOFT (5)" },
-            "106": { code: "106", name: "د. لمياء ذكي محمد", role: "أستاذ مساعد هندسة القاهرة", category: "ROBO (1)" },
-            "107": { code: "107", name: "منى عبد الفتاح السيد", role: "إلكترونيات", category: "ROBO (2)" },
-            "108": { code: "108", name: "فايزة أحمد", role: "إلكترونيات", category: "ROBO (3)" },
-            "109": { code: "109", name: "لبنى عبد العزيز", role: "هندسة اتصالات", category: "EBED (1)" },
-            "110": { code: "110", name: "إكرام محمد", role: "هندسة", category: "EBED (2)" },
-            "111": { code: "111", name: "رباب أحمد", role: "هندسة", category: "EBED (3)" },
-            "112": { code: "112", name: "د. هالة أبو النجا حسين", role: "المركز القومي للبحوث", category: "ENBM (1)" },
-            "113": { code: "113", name: "د. هشام عبد الباري", role: "البحث العلمي والتكنولوجيا", category: "ENBM (2)" },
-            "114": { code: "114", name: "أسماء السعيد", role: "بحث علمي", category: "ENBM (3)" },
-            "115": { code: "115", name: "مي إبراهيم", role: "هندسة", category: "ENBM (4)" },
-            "116": { code: "116", name: "د. محمد السيد حسن قيشاوي", role: "أستاذ مساعد معهد بحوث البترول", category: "ENBM (5)" },
-            "117": { code: "117", name: "أ.د. رشا سمير محمد كمال", role: "أستاذ بمعهد بحوث البترول", category: "ENBM (6)" },
-            "118": { code: "118", name: "د. إيمان عمر عبد الرحيم طه", role: "أستاذ مساعد بمعهد بحوث البترول", category: "ENBM (7)" },
-            "119": { code: "119", name: "د. محمود فتحي مبارك", role: "أستاذ مساعد معهد بحوث البترول (كيمياء فيزيائية)", category: "MATS + CHEM" },
-            "120": { code: "120", name: "أ.د.م/ حنان عبد الغني عبد اللاه أحمد", role: "أستاذ باحث مساعد بمعهد بحوث البترول", category: "MATS + CHEM" },
-            "121": { code: "121", name: "د. أسماء أحمد عامر", role: "أستاذ مساعد بمعهد بحوث البترول", category: "MATS + CHEM" },
-            "122": { code: "122", name: "أميرة عبد الفتاح", role: "هندسة مدني", category: "ETMK (1)" },
-            "123": { code: "123", name: "منيرة جمال", role: "هندسة", category: "ETMK (2)" },
-            "124": { code: "124", name: "السيد إبراهيم", role: "فيزياء", category: "ETMK (3)" },
-            "125": { code: "125", name: "د. شيرين مصطفى", role: "الكيمياء", category: "ENEV + CHEM" },
-            "126": { code: "126", name: "إيمان الصاوي", role: "كيمياء", category: "ENEV + CHEM" },
-            "127": { code: "127", name: "د. محمد حسن فرج محمد", role: "باحث بمعهد بحوث البترول", category: "ENEV + CHEM" },
-            "128": { code: "128", name: "د. إيناس أمضيها إسماعيل عبد الصمد", role: "أستاذ مساعد معهد بحوث البترول", category: "PLNT + EAEV + BEHA" },
-            "129": { code: "129", name: "أيمن مجدي", role: "فيزياء", category: "PLNT + EAEV + BEHA" },
-            "130": { code: "130", name: "عميد كامل", role: "فيزياء", category: "PLNT + EAEV + BEHA" }
-        };
+        const DEFAULT_PROJECTS = [
+            { code: "EBED-01", title: "بوابة جراج ذكية (Smart Parking Gate)", category: "EBED - الأنظمة المدمجة", students: "جنى أحمد محمد منصور", school: "مدرسة الرائد للغات", admin: "إدارة النزهة" },
+            { code: "BMED-01", title: "صديقي المختلف (My Different Friend)", category: "BMED - العلوم الطبية والصحية", students: "كارن محمد طلبة رياض الجزار", school: "مدرسة الرائد للغات", admin: "إدارة النزهة" },
+            { code: "BEHA-01", title: "الحروف المختلفة (مرض الديسلكسيا)", category: "BEHA - العلوم السلوكية والاجتماعية", students: "جنى أحمد محمد كامل فرغلي", school: "مدرسة الرائد للغات", admin: "إدارة النزهة" },
+            { code: "TMED-01", title: "حياة بدون قيود سكرية", category: "TMED - العلوم الطبية الانتقالية", students: "هنا أحمد عبد العزيز ، سلمى محمد شعبان", school: "مدرسة الرائد للغات", admin: "إدارة النزهة" },
+            { code: "BMED-02", title: "الكبسولة الذكية (Smart Capsule)", category: "BMED - العلوم الطبية والصحية", students: "ملك عبد الرحمن محمد راضي", school: "مدرسة الرائد للغات", admin: "إدارة النزهة" },
+            { code: "ROBO-01", title: "عربية إطفاء حريق ذكية", category: "ROBO - الروبوتات والآلات الذكية", students: "علي أحمد علي عدلي غالي", school: "مدرسة الرائد للغات", admin: "إدارة النزهة" },
+            { code: "ROBO-02", title: "روبوت كاسحة الألغام", category: "ROBO - الروبوتات والآلات الذكية", students: "لانا محمود أمين ، لامار محمود أمين", school: "مدرسة الرائد للغات المتكاملة", admin: "إدارة النزهة" },
+            { code: "BMED-03", title: "نظام ذكي للتنبؤ المبكر بنوبات الصرع", category: "BMED - العلوم الطبية والصحية", students: "رودينا عزام علي أحمد", school: "أبو زهرة الإسلامية", admin: "إدارة النزهة" },
+            { code: "BMED-04", title: "خاتم ذكي لمساعدة مرضى السكر", category: "BMED - العلوم الطبية والصحية", students: "نور مجدي الحبشي ، ريتاج أحمد جميل", school: "يوسف السباعي الثانوية بنات", admin: "إدارة النزهة" },
+            { code: "CBIO-01", title: "دراسات في الهندسة الطبية الحيوية", category: "CBIO - البيولوجيا الحاسوبية", students: "نور محمد جاد المولى", school: "مدرسة سان رايز للغات", admin: "إدارة النزهة" },
+            { code: "SOFT-01", title: "تطبيق متقدم لمساعدة الطلاب أثناء دراستهم", category: "SOFT - برمجيات الأنظمة", students: "لمار مصطفى حسن ، يوسف صالح مرسي", school: "يوسف السباعي الثانوية / إسلام مشهور", admin: "إدارة النزهة" },
+            { code: "CBIO-02", title: "أنت طبيب نفسك (Be Your Own Doctor)", category: "CBIO - البيولوجيا الحاسوبية", students: "عبد الله أحمد عبد المعز", school: "مدرسة سان رايز للغات", admin: "إدارة النزهة" },
+            { code: "ROBO-03", title: "روبو هج (ROBO-HUG)", category: "ROBO - الروبوتات والآلات الذكية", students: "رؤى بسيوني أحمد ، ريماس عمرو فؤاد", school: "مدرسة الرائد للغات المتكاملة", admin: "إدارة النزهة" },
+            { code: "ANIM-01", title: "لقاح مطور للحيوانات الأليفة", category: "ANIM - علوم الحيوان", students: "عبد المعز أحمد عبد المعز", school: "مدرسة سان رايز للغات", admin: "إدارة النزهة" },
+            { code: "BMED-05", title: "بصير - نظام متكامل لمساعدة كبار السن والمكفوفين", category: "BMED - العلوم الطبية والصحية", students: "ياسين عبد الحي كمال", school: "طبري شيراتون الثانوية", admin: "إدارة النزهة" },
+            { code: "EGSD-01", title: "تنظيف الألواح الشمسية ذاتياً", category: "EGSD - الطاقة المستدامة", students: "مايكل مجدي سعيد إسحق", school: "طبري شيراتون الثانوية", admin: "إدارة النزهة" },
+            { code: "BMED-06", title: "نظام حذاء ذكي لمساعدة ذوي الإعاقة البصرية", category: "BMED - العلوم الطبية والصحية", students: "إياد هشام محمد ، محمود محمد محمود", school: "جمال عبد الناصر الرسمية المتميزة", admin: "إدارة النزهة" },
+            { code: "ROBO-04", title: "روبوت الكشف عن المعادن والألغام", category: "ROBO - الروبوتات والآلات الذكية", students: "آدم سامح ، سيف محمد", school: "مدرسة سان رايز للغات", admin: "إدارة النزهة" },
+            { code: "EBED-02", title: "جهاز ذكي لاكتشاف تسرب الغاز والوقاية من الحرائق", category: "EBED - الأنظمة المدمجة", students: "مريم طارق عبد الحميد", school: "مدرسة السيدة خديجة للغات", admin: "إدارة النزهة" },
+            { code: "ENEV-01", title: "وحدة معالجة وتحلية المياه باستخدام الطاقة الشمسية", category: "ENEV - الهندسة البيئية", students: "عمر خالد إبراهيم ، زياد وليد", school: "مدرسة النزهة للغات", admin: "إدارة النزهة" },
+            { code: "SOFT-02", title: "منصة الذكاء الاصطناعي للكشف المبكر عن أورام الجلد", category: "SOFT - برمجيات الأنظمة", students: "سارة محمود عبد الفتاح", school: "مدرسة سانت فاتيما للغات", admin: "إدارة النزهة" },
+            { code: "EBED-03", title: "نظام الري الذكي الموفر للمياه باستخدام إنترنت الأشياء", category: "EBED - الأنظمة المدمجة", students: "يوسف أحمد كمال", school: "مدرسة المستقبل الرسمية المتميزة", admin: "إدارة النزهة" },
+            { code: "ENEV-02", title: "إعادة تدوير المخلفات البلاستيكية لإنتاج وقود حيوي", category: "ENEV - الهندسة البيئية", students: "نور الدين هاني ، كريم أشرف", school: "مدرسة مصر الحديثة", admin: "إدارة النزهة" },
+            { code: "BEHA-02", title: "أثر الألعاب التعليمية التفاعلية على علاج تشتت الانتباه", category: "BEHA - العلوم السلوكية والاجتماعية", students: "ملك شريف حسن", school: "مدرسة سان جورج", admin: "إدارة النزهة" },
+            { code: "EGSD-02", title: "توليد الطاقة الكهربائية من حركة المشاة", category: "EGSD - الطاقة المستدامة", students: "أحمد ياسر محمد ، علي حسام", school: "مدرسة السلام المتطورة", admin: "إدارة النزهة" },
+            { code: "SOFT-03", title: "تطبيق الكشف المبكر عن إجهاد السائقين بالرؤية الحاسوبية", category: "SOFT - برمجيات الأنظمة", students: "ياسمين عادل محمود", school: "مدرسة العروبة للغات", admin: "إدارة مصر الجديدة" },
+            { code: "ROBO-05", title: "ذراع روبوتية ذكية لفرز النفايات الطبية تلقائياً", category: "ROBO - الروبوتات والآلات الذكية", students: "مهند تامر سعيد ، عمر هيثم", school: "مدرسة الطبري الثانوية بنين", admin: "إدارة مصر الجديدة" },
+            { code: "BMED-07", title: "جهاز مراقبة العلامات الحيوية لمرضى القلب عن بُعد", category: "BMED - العلوم الطبية والصحية", students: "نيرة أشرف إبراهيم", school: "مدرسة مصر الجديدة الثانوية بنات", admin: "إدارة مصر الجديدة" },
+            { code: "ENEV-03", title: "فلتر نانومتري لتنقية عوادم المصانع من ثاني أكسيد الكربون", category: "ENEV - الهندسة البيئية", students: "سلمى أيمن عبد الله ، حبيبة طارق", school: "مدرسة راهبات الأرمن الكاثوليك", admin: "إدارة مصر الجديدة" },
+            { code: "EBED-04", title: "منظومة إشارات مرور ذكية لإعطاء الأولوية لسيارات الإسعاف", category: "EBED - الأنظمة المدمجة", students: "حمزة محمد فتحي", school: "مدرسة سان مارك للغات", admin: "إدارة مصر الجديدة" },
+            { code: "CHEM-01", title: "تحضير أغشية حيوية قابلة للتحلل من قشور الروبيان", category: "CHEM - الكيمياء وعلوم المواد", students: "فريدة وائل مصطفى", school: "مدرسة ليسيه الحرية بمصر الجديدة", admin: "إدارة مصر الجديدة" },
+            { code: "EGSD-03", title: "نظام تتبع الشمس ثنائي المحور لزيادة كفاءة الخلايا الكهروضوئية", category: "EGSD - الطاقة المستدامة", students: "زياد عمرو محمد ، مصطفى خالد", school: "مدرسة الشهيد هشام بركات", admin: "إدارة مصر الجديدة" },
+            { code: "BEHA-03", title: "تحليل تأثير استخدام الذكاء الاصطناعي على مهارات التفكير النقدي", category: "BEHA - العلوم السلوكية والاجتماعية", students: "جودي محمد سامي", school: "مدرسة كلية السلام للغات", admin: "إدارة مصر الجديدة" },
+            { code: "SOFT-04", title: "مترجم فوري للغة الإشارة العربية باستخدام التعلم العميق", category: "SOFT - برمجيات الأنظمة", students: "أدهم شريف حسين ، نورهان وليد", school: "مدرسة الميرديديو", admin: "إدارة مصر الجديدة" },
+            { code: "PLNT-01", title: "استخدام المستخلصات الطحلبية كسماد حيوي مقاوم للملوحة", category: "PLNT - علوم النبات والأحياء", students: "مريم حسام الدين", school: "مدرسة مصر الجديدة النموذجية", admin: "إدارة مصر الجديدة" },
+            { code: "ROBO-06", title: "غواصة آلية مصغرة لفحص جودة المياه والكشف عن التلوث", category: "ROBO - الروبوتات والآلات الذكية", students: "كريم محمد نبيل ، طارق أحمد", school: "مدرسة سانت كلير", admin: "إدارة مصر الجديدة" },
+            { code: "TMED-02", title: "تطوير لاصقة جلدية ذكية لقياس مستوى الجلوكوز بدون وخز", category: "TMED - العلوم الطبية الانتقالية", students: "دانة علاء الدين", school: "مدرسة القلب المقدس", admin: "إدارة مصر الجديدة" },
+            { code: "EBED-05", title: "خوذة ذكية لعمال البناء للإنذار المبكر من السقوط والغازات السامة", category: "EBED - الأنظمة المدمجة", students: "باسل أحمد رضا", school: "مدرسة عبد العزيز جاويش", admin: "إدارة مصر الجديدة" },
+            { code: "ENBM-01", title: "طرف صناعي علوي منخفض التكلفة يعمل بالإشارات العضلية", category: "ENBM - الهندسة الطبية الحيوية", students: "عبد الرحمن خالد ، سيف الدين طارق", school: "مدرسة المتفوقين STEM", admin: "إدارة شرق مدينة نصر" },
+            { code: "SOFT-05", title: "نظام ذكي لإدارة شبكات الكهرباء وتقليل الفاقد", category: "SOFT - برمجيات الأنظمة", students: "منة الله ياسر محمد", school: "مدرسة المنهل الخاصة للغات", admin: "إدارة شرق مدينة نصر" },
+            { code: "ENEV-04", title: "استخلاص الهيدروجين الأخضر من مياه الصرف الصحي المعالجة", category: "ENEV - الهندسة البيئية", students: "يوسف علاء محمود ، أحمد إبراهيم", school: "مدرسة طلائع الكمال للغات", admin: "إدارة شرق مدينة نصر" },
+            { code: "BMED-08", title: "تطبيق تشخيص اعتلال الشبكية السكري عبر صور قاع العين", category: "BMED - العلوم الطبية والصحية", students: "سلمى هشام عبد العزيز", school: "مدرسة الواحة للغات", admin: "إدارة شرق مدينة نصر" },
+            { code: "ROBO-07", title: "روبوت زراعي ذاتي القيادة لاكتشاف أمراض أوراق المحاصيل", category: "ROBO - الروبوتات والآلات الذكية", students: "أنس محمد عبد الرحمن ، مازن أشرف", school: "مدرسة منارة القاهرة للغات", admin: "إدارة شرق مدينة نصر" },
+            { code: "CHEM-02", title: "تصنيع طلاء عازل للحرارة من مخلفات قشور الأرز والسيليكا", category: "CHEM - الكيمياء وعلوم المواد", students: "ندى طارق حسن", school: "مدرسة الزهراء للغات", admin: "إدارة شرق مدينة نصر" },
+            { code: "EGSD-04", title: "توربينة رياح رأسية مدمجة للعمل في المناطق الحضرية", category: "EGSD - الطاقة المستدامة", students: "إسلام مجدي السيد", school: "مدرسة عباس العقاد الثانوية بنين", admin: "إدارة شرق مدينة نصر" },
+            { code: "CBIO-03", title: "التنبؤ بالتفاعلات الدوائية الضارة باستخدام الشبكات العصبية", category: "CBIO - البيولوجيا الحاسوبية", students: "رنا وليد فاروق", school: "مدرسة فيوتشر للغات", admin: "إدارة شرق مدينة نصر" },
+            { code: "EBED-06", title: "نظام إنذار مبكر للسيول والانهيارات الأرضية بالاستشعار عن بُعد", category: "EBED - الأنظمة المدمجة", students: "محمد عماد الدين ، علي مصطفى", school: "مدرسة الفتح الخاصة", admin: "إدارة شرق مدينة نصر" },
+            { code: "BEHA-04", title: "برنامج تأهيلي رقمي لتحسين مهارات التواصل لدى أطفال التوحد", category: "BEHA - العلوم السلوكية والاجتماعية", students: "هاجر سامح محمود", school: "مدرسة الألسن الحديثة", admin: "إدارة شرق مدينة نصر" },
+            { code: "PHYS-01", title: "تحسين كفاءة التبريد الإشعاعي السلبي للمباني في المناخ الحار", category: "PHYS - الفيزياء والفلك", students: "عمر شريف عبد المنعم", school: "مدرسة بريتش كولومبيا", admin: "إدارة شرق مدينة نصر" },
+            { code: "SOFT-06", title: "منصة أمن سيبراني لاكتشاف هجمات التصيد الاحتيالي بالذكاء الاصطناعي", category: "SOFT - برمجيات الأنظمة", students: "ياسين هاني كمال ، مروان أحمد", school: "مدرسة القومية بالعباسية", admin: "إدارة غرب مدينة نصر" },
+            { code: "ENBM-02", title: "حاضنة أطفال مبتسرين ذكية مزودة بنظام تحكم تلقائي في الأكسجين", category: "ENBM - الهندسة الطبية الحيوية", students: "آلاء محمد حسن", school: "مدرسة الشهيد رامي الجنجيهي", admin: "إدارة غرب مدينة نصر" },
+            { code: "ENEV-05", title: "إزالة المعادن الثقيلة من المياه الصناعية باستخدام الفحم الحيوي", category: "ENEV - الهندسة البيئية", students: "شهد خالد محمود ، يارا أيمن", school: "مدرسة مصطفى كامل الثانوية", admin: "إدارة غرب مدينة نصر" },
+            { code: "ROBO-08", title: "طائرة بدون طيار (Drone) لمكافحة حرائق الأبراج العالية", category: "ROBO - الروبوتات والآلات الذكية", students: "أحمد عصام الدين", school: "مدرسة الشيخ زايد الرسمية المتميزة", admin: "إدارة غرب مدينة نصر" },
+            { code: "PLNT-02", title: "تحفيز إنبات البذور في الأراضي الصحراوية باستخدام البلازما الباردة", category: "PLNT - علوم النبات والأحياء", students: "مريم أشرف سعيد", school: "مدرسة السيدة عائشة الثانوية بنات", admin: "إدارة غرب مدينة نصر" },
+            { code: "EBED-07", title: "صندوق دواء ذكي لكبار السن للتنبيه بالمواعيد ومراقبة الالتزام", category: "EBED - الأنظمة المدمجة", students: "محمود إبراهيم علي ، حسن محمد", school: "مدرسة النصر الرسمية لغات", admin: "إدارة غرب مدينة نصر" },
+            { code: "MATH-01", title: "نموذج رياضي للتنبؤ بانتشار الأوبئة وتحسين توزيع اللقاحات", category: "MATH - الرياضيات وعلوم البيانات", students: "نورين تامر عبد الله", school: "مدرسة الحديثة للغات", admin: "إدارة غرب مدينة نصر" },
+            { code: "EGSD-05", title: "بطارية صديقة للبيئة قائمة على أيونات الزنك والمواد الكربونية", category: "EGSD - الطاقة المستدامة", students: "بلال محمد فتحي", school: "مدرسة ابن النفيس الثانوية", admin: "إدارة غرب مدينة نصر" },
+            { code: "BMED-09", title: "جهاز تحليل نبرة الصوت للكشف المبكر عن اضطرابات الأحبال الصوتية", category: "BMED - العلوم الطبية والصحية", students: "جنى وليد سيد", school: "مدرسة رويال للغات", admin: "إدارة غرب مدينة نصر" },
+            { code: "SOFT-07", title: "نظام ذكي لتحسين مسارات سيارات جمع القمامة في الأحياء السكنية", category: "SOFT - برمجيات الأنظمة", students: "خالد مصطفى أحمد ، عمر طارق", school: "مدرسة السلام الثانوية بنين", admin: "إدارة السلام التعليمية" },
+            { code: "ENEV-06", title: "إنتاج طوب بناء خفيف وعازل من مخلفات الهدم والبلاستيك المعاد تدويره", category: "ENEV - الهندسة البيئية", students: "أسماء محمود إبراهيم", school: "مدرسة أم المؤمنين الثانوية بنات", admin: "إدارة السلام التعليمية" },
+            { code: "EBED-08", title: "جهاز مراقبة جودة الهواء الداخلي وتنقية الغبار الدقيق تلقائياً", category: "EBED - الأنظمة المدمجة", students: "يوسف محمد سعيد", school: "مدرسة جمال عبد الناصر الثانوية", admin: "إدارة السلام التعليمية" },
+            { code: "ROBO-09", title: "روبوت إنقاذ للبحث عن المفقودين تحت الأنقاض بالموجات فوق الصوتية", category: "ROBO - الروبوتات والآلات الذكية", students: "سيف أحمد حسن ، كريم عادل", school: "مدرسة النهضة الرسمية المتميزة", admin: "إدارة السلام التعليمية" },
+            { code: "CHEM-03", title: "استخلاص صبغات طبيعية آمنة من المخلفات الزراعية للصناعات الغذائية", category: "CHEM - الكيمياء وعلوم المواد", students: "فاطمة الزهراء علي", school: "مدرسة العبور الثانوية بنات", admin: "إدارة السلام التعليمية" },
+            { code: "EGSD-06", title: "نظام تسخين وتبريد هجين يعمل بالطاقة الحرارية الأرضية والشمسية", category: "EGSD - الطاقة المستدامة", students: "عبد الله سامي محمد", school: "مدرسة أحمد زويل الرسمية لغات", admin: "إدارة السلام التعليمية" },
+            { code: "BEHA-05", title: "تأثير الإضاءة الذكية على جودة النوم والتحصيل الدراسي لدى المراهقين", category: "BEHA - العلوم السلوكية والاجتماعية", students: "رحمة هشام فؤاد", school: "مدرسة الحرية الخاصة", admin: "إدارة السلام التعليمية" },
+            { code: "TMED-03", title: "ضمادة طبية ذكية يتغير لونها عند حدوث عدوى بكتيرية في الجروح", category: "TMED - العلوم الطبية الانتقالية", students: "منة محمد عبد العزيز", school: "مدرسة الشهيد مصطفى يسرى", admin: "إدارة السلام التعليمية" },
+            { code: "SOFT-08", title: "مساعد تعليمي تفاعلي بالواقع المعزز لتبسيط تجارب الكيمياء", category: "SOFT - برمجيات الأنظمة", students: "معاذ خالد إبراهيم ، أيمن حسن", school: "مدرسة عين شمس الثانوية بنين", admin: "إدارة عين شمس التعليمية" },
+            { code: "ENEV-07", title: "منظومة متكاملة لتحلية مياه البحر باستخدام التقطير الغشائي الشمسي", category: "ENEV - الهندسة البيئية", students: "دينا أشرف محمود", school: "مدرسة عين شمس الثانوية بنات", admin: "إدارة عين شمس التعليمية" },
+            { code: "ROBO-10", title: "كرسي متحرك ذكي يتم التحكم به عبر حركة العين والرأس لذوي الشلل الرباعي", category: "ROBO - الروبوتات والآلات الذكية", students: "مصطفى طارق علي ، محمد رضا", school: "مدرسة أحمد عرابي الثانوية", admin: "إدارة عين شمس التعليمية" },
+            { code: "EBED-09", title: "نظام الكشف المبكر عن أعطال المحولات الكهربائية ومنع احتراقها", category: "EBED - الأنظمة المدمجة", students: "أحمد جمال عبد الناصر", school: "مدرسة الحلمية الثانوية بنين", admin: "إدارة عين شمس التعليمية" },
+            { code: "BMED-10", title: "تطبيق تقييم التوازن الحركي للوقاية من السقوط لدى كبار السن", category: "BMED - العلوم الطبية والصحية", students: "سارة سيد محمود", school: "مدرسة ابن خلدون المتكاملة", admin: "إدارة عين شمس التعليمية" },
+            { code: "ANIM-02", title: "نظام ذكي لمراقبة صحة الماشية والتنبؤ المبكر بالأمراض الوبائية", category: "ANIM - علوم الحيوان", students: "حسام الدين وليد", school: "مدرسة المرج الثانوية بنين", admin: "إدارة المرج التعليمية" },
+            { code: "PLNT-03", title: "الزراعة المائية الذكية (Hydroponics) المدارة بالذكاء الاصطناعي", category: "PLNT - علوم النبات والأحياء", students: "إيمان محمد فتحي ، آية طارق", school: "مدرسة المرج الثانوية بنات", admin: "إدارة المرج التعليمية" },
+            { code: "ENEV-08", title: "تحويل زيوت الطعام المستعملة إلى ديزل حيوي عالي الكفاءة", category: "ENEV - الهندسة البيئية", students: "محمود علاء حسين", school: "مدرسة مؤسسة الزكاة الثانوية", admin: "إدارة المرج التعليمية" },
+            { code: "EBED-10", title: "نظام أمان ذكي لحافلات المدارس لمنع نسيان الأطفال ومراقبة السرعة", category: "EBED - الأنظمة المدمجة", students: "تسنيم أحمد كمال ، ملك هشام", school: "مدرسة الفاروق عمر الرسمية لغات", admin: "إدارة المرج التعليمية" }
+        ];
 
-        const STORAGE_KEY_PROJECTS = 'isef_east_cairo_projects_v2';
-        const STORAGE_KEY_EVALS = 'isef_east_cairo_evaluations_v2';
-        const STORAGE_KEY_WEBHOOK = 'isef_east_cairo_webhook_v2';
-        const STORAGE_KEY_JUDGE_CODES = 'isef_east_cairo_judge_codes_v2';
-        const STORAGE_KEY_LOGO = 'isef_east_cairo_custom_logo_v1';
-        const JUDGE_SESSION_KEY = 'isef_east_cairo_active_judge_v2';
-        const DEVICE_FP_KEY = 'isef_east_cairo_device_fingerprint_v1';
-        const LOCAL_LOCKS_KEY = 'isef_east_cairo_local_locks_v1';
-        const ADMIN_PIN = "1324";
-
-        function getDeviceFingerprint() {
-            let fp = localStorage.getItem(DEVICE_FP_KEY);
-            if (!fp) {
-                fp = 'DEV-' + Date.now().toString(36) + '-' + Math.random().toString(36).substring(2, 10).toUpperCase();
-                localStorage.setItem(DEVICE_FP_KEY, fp);
-            }
-            return fp;
-        }
-
-        const CURRENT_DEVICE_ID = getDeviceFingerprint();
-
-        let state = {
+        const state = {
             projects: [],
             evaluations: [],
             judgeCodes: {},
-            customLogo: '',
             activeJudge: null,
             selectedProjectCode: null,
             currentRubricType: 'SCI',
             currentScores: { c1: 0, c2: 0, c3: 0, c4: 0, c5: 0, c6: 0 },
             adminUnlocked: false,
+            customLogo: '',
             sheetWebhookUrl: ''
         };
 
-        function initApp() {
-            try {
-                loadState();
-                applyCustomLogo();
-                populateCategoryDropdowns();
-                updateGlobalCounters();
-                renderJudgeWorkspace();
-                setupQrModalData();
-            } catch (e) {
-                console.error("Init error:", e);
-            }
-        }
-
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', initApp);
-        } else {
-            initApp();
-        }
-
         function loadState() {
-            const savedProj = localStorage.getItem(STORAGE_KEY_PROJECTS);
+            const savedProj = safeStorage.getItem(STORAGE_KEY_PROJECTS);
             state.projects = savedProj ? JSON.parse(savedProj) : [...DEFAULT_PROJECTS];
 
-            const savedEvals = localStorage.getItem(STORAGE_KEY_EVALS);
+            const savedEvals = safeStorage.getItem(STORAGE_KEY_EVALS);
             state.evaluations = savedEvals ? JSON.parse(savedEvals) : [];
 
-            const savedCodes = localStorage.getItem(STORAGE_KEY_JUDGE_CODES);
+            const savedCodes = safeStorage.getItem(STORAGE_KEY_JUDGE_CODES);
             state.judgeCodes = savedCodes ? JSON.parse(savedCodes) : { ...DEFAULT_JUDGE_CODES };
 
-            state.customLogo = localStorage.getItem(STORAGE_KEY_LOGO) || '';
-            state.sheetWebhookUrl = localStorage.getItem(STORAGE_KEY_WEBHOOK) || DEFAULT_WEBHOOK_URL;
+            state.customLogo = safeStorage.getItem(STORAGE_KEY_LOGO) || '';
+            state.sheetWebhookUrl = safeStorage.getItem(STORAGE_KEY_WEBHOOK) || DEFAULT_WEBHOOK_URL;
 
-            const savedJudge = localStorage.getItem(JUDGE_SESSION_KEY);
+            const savedJudge = safeStorage.getItem(JUDGE_SESSION_KEY);
             if (savedJudge) {
                 try { state.activeJudge = JSON.parse(savedJudge); } catch (e) {}
             }
         }
 
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-700 text-white border-emerald-500',
+                error: 'bg-rose-700 text-white border-rose-500',
+                info: 'bg-isef-900 text-white border-isef-600'
+            };
+            const icons = {
+                success: 'fa-check-circle',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info'
+            };
+            toast.className = `${colors[type] || colors.info} border px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-bold flex items-center gap-2.5 pointer-events-auto transition-all`;
+            toast.innerHTML = `<i class="fas ${icons[type] || icons.info} text-base"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.remove(); }, 3800);
+        }
+
         function applyCustomLogo() {
             const headerImg = document.getElementById('header-logo-img');
             const headerIcon = document.getElementById('header-logo-icon');
-            const printTableLogo = document.getElementById('print-table-logo');
-            const modalPreview = document.getElementById('modal-logo-preview');
+            const modalImg = document.getElementById('modal-logo-preview');
             const modalPlaceholder = document.getElementById('modal-logo-placeholder');
+            const printTableLogo = document.getElementById('print-table-logo');
 
             if (state.customLogo) {
                 if (headerImg) { headerImg.src = state.customLogo; headerImg.classList.remove('hidden'); }
                 if (headerIcon) headerIcon.classList.add('hidden');
-                if (printTableLogo) { printTableLogo.src = state.customLogo; printTableLogo.classList.remove('hidden'); }
-                if (modalPreview) { modalPreview.src = state.customLogo; modalPreview.classList.remove('hidden'); }
+                if (modalImg) { modalImg.src = state.customLogo; modalImg.classList.remove('hidden'); }
                 if (modalPlaceholder) modalPlaceholder.classList.add('hidden');
+                if (printTableLogo) { printTableLogo.src = state.customLogo; printTableLogo.classList.remove('hidden'); }
             } else {
-                if (headerImg) { headerImg.src = ''; headerImg.classList.add('hidden'); }
+                if (headerImg) headerImg.classList.add('hidden');
                 if (headerIcon) headerIcon.classList.remove('hidden');
-                if (printTableLogo) { printTableLogo.src = ''; printTableLogo.classList.add('hidden'); }
-                if (modalPreview) { modalPreview.src = ''; modalPreview.classList.add('hidden'); }
+                if (modalImg) modalImg.classList.add('hidden');
                 if (modalPlaceholder) modalPlaceholder.classList.remove('hidden');
+                if (printTableLogo) printTableLogo.classList.add('hidden');
             }
         }
 
@@ -978,17 +994,19 @@
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.createElement('canvas');
-                    const maxSize = 240;
+                    const maxDim = 260;
                     let w = img.width, h = img.height;
-                    if (w > h && w > maxSize) { h = Math.round(h * maxSize / w); w = maxSize; }
-                    else if (h > maxSize) { w = Math.round(w * maxSize / h); h = maxSize; }
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                    }
                     canvas.width = w;
                     canvas.height = h;
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, w, h);
                     const compressedDataUrl = canvas.toDataURL('image/png');
                     state.customLogo = compressedDataUrl;
-                    localStorage.setItem(STORAGE_KEY_LOGO, compressedDataUrl);
+                    safeStorage.setItem(STORAGE_KEY_LOGO, compressedDataUrl);
                     applyCustomLogo();
                     showToast('تم تغيير شعار المعرض (اللوجو) بنجاح!', 'success');
                 };
@@ -999,164 +1017,106 @@
 
         window.resetDefaultLogo = function() {
             state.customLogo = '';
-            localStorage.removeItem(STORAGE_KEY_LOGO);
+            safeStorage.removeItem(STORAGE_KEY_LOGO);
             applyCustomLogo();
             showToast('تمت استعادة الشعار الافتراضي', 'info');
         };
 
         function saveEvaluations() {
-            localStorage.setItem(STORAGE_KEY_EVALS, JSON.stringify(state.evaluations));
+            safeStorage.setItem(STORAGE_KEY_EVALS, JSON.stringify(state.evaluations));
             updateGlobalCounters();
         }
 
         function updateGlobalCounters() {
             const count = state.evaluations.length;
-            const badge = document.getElementById('badge-total-evals');
-            if (badge) badge.textContent = count;
-            const mobileBadge = document.getElementById('mobile-badge-evals');
-            if (mobileBadge) mobileBadge.textContent = count;
-            const headerCount = document.getElementById('header-project-count');
-            if (headerCount) headerCount.textContent = `قطاع شرق القاهرة • ${state.projects.length} مشروعاً`;
-        }
-
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            if (!container) return;
-            const colors = {
-                success: 'bg-emerald-800 text-white border-emerald-600',
-                error: 'bg-rose-800 text-white border-rose-600',
-                info: 'bg-isef-900 text-white border-isef-700'
-            };
-            const icons = {
-                success: 'fa-check-circle text-emerald-300',
-                error: 'fa-exclamation-circle text-rose-300',
-                info: 'fa-info-circle text-gold-400'
-            };
-            const el = document.createElement('div');
-            el.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-xs font-bold transition-all duration-300 ${colors[type]}`;
-            el.innerHTML = `<i class="fas ${icons[type]} text-base"></i><span>${message}</span>`;
-            container.appendChild(el);
-            setTimeout(() => {
-                el.style.opacity = '0';
-                setTimeout(() => el.remove(), 300);
-            }, 3500);
+            const b1 = document.getElementById('badge-total-evals');
+            const b2 = document.getElementById('mobile-badge-evals');
+            const hCount = document.getElementById('header-project-count');
+            if (b1) b1.textContent = count;
+            if (b2) b2.textContent = count;
+            if (hCount) hCount.textContent = `قطاع شرق القاهرة • ${state.projects.length} مشروعاً`;
         }
 
         window.switchView = function(view) {
             const vJudge = document.getElementById('view-judge');
             const vAdmin = document.getElementById('view-admin');
-            const nJudge = document.getElementById('nav-judge');
-            const nAdmin = document.getElementById('nav-admin');
-            const mJudge = document.getElementById('mobile-nav-judge');
-            const mAdmin = document.getElementById('mobile-nav-admin');
+            const navJudge = document.getElementById('nav-judge');
+            const navAdmin = document.getElementById('nav-admin');
+            const mNavJudge = document.getElementById('mobile-nav-judge');
+            const mNavAdmin = document.getElementById('mobile-nav-admin');
 
             if (view === 'judge') {
                 vJudge.classList.remove('hidden');
                 vAdmin.classList.add('hidden');
-                if (nJudge) nJudge.className = 'tab-active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer';
-                if (nAdmin) nAdmin.className = 'text-isef-100 hover:text-white px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer';
-                if (mJudge) mJudge.className = 'flex-1 py-2.5 px-3 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 bg-isef-800 text-white shadow-sm transition cursor-pointer';
-                if (mAdmin) mAdmin.className = 'flex-1 py-2.5 px-3 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer';
-                renderJudgeWorkspace();
+                if (navJudge) navJudge.className = 'tab-active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer';
+                if (navAdmin) navAdmin.className = 'text-isef-100 hover:text-white px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer';
+                if (mNavJudge) mNavJudge.className = 'flex-1 py-2.5 px-3 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 bg-isef-800 text-white shadow-sm transition cursor-pointer';
+                if (mNavAdmin) mNavAdmin.className = 'flex-1 py-2.5 px-3 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer';
             } else {
                 vJudge.classList.add('hidden');
                 vAdmin.classList.remove('hidden');
-                if (nAdmin) nAdmin.className = 'tab-active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer';
-                if (nJudge) nJudge.className = 'text-isef-100 hover:text-white px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer';
-                if (mAdmin) mAdmin.className = 'flex-1 py-2.5 px-3 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 bg-isef-800 text-white shadow-sm transition cursor-pointer';
-                if (mJudge) mJudge.className = 'flex-1 py-2.5 px-3 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer';
+                if (navAdmin) navAdmin.className = 'tab-active px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer';
+                if (navJudge) navJudge.className = 'text-isef-100 hover:text-white px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 cursor-pointer';
+                if (mNavAdmin) mNavAdmin.className = 'flex-1 py-2.5 px-3 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 bg-isef-800 text-white shadow-sm transition cursor-pointer';
+                if (mNavJudge) mNavJudge.className = 'flex-1 py-2.5 px-3 rounded-xl font-extrabold text-xs flex items-center justify-center gap-2 bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer';
                 if (state.adminUnlocked) renderAdminDashboard();
             }
-            window.scrollTo({ top: 0, behavior: 'smooth' });
         };
-
-        window.scrollToProjectsList = function() {
-            const col = document.getElementById('judge-projects-column');
-            if (col) col.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        };
-
-        function populateCategoryDropdowns() {
-            const categories = [...new Set(state.projects.map(p => p.category))].sort();
-            ['judge-category-filter', 'admin-category-filter'].forEach(id => {
-                const select = document.getElementById(id);
-                if (!select) return;
-                const firstOption = select.options[0];
-                select.innerHTML = '';
-                select.appendChild(firstOption);
-                categories.forEach(cat => {
-                    const opt = document.createElement('option');
-                    opt.value = cat;
-                    opt.textContent = cat;
-                    select.appendChild(opt);
-                });
-            });
-        }
 
         window.lookupJudgeByCode = function(val) {
-            const code = val.trim();
+            const code = String(val || '').trim();
             const previewCard = document.getElementById('judge-preview-card');
             const errorBox = document.getElementById('judge-code-error');
             const judge = state.judgeCodes[code];
 
+            if (errorBox) errorBox.classList.add('hidden');
             if (judge) {
-                document.getElementById('preview-judge-code').textContent = `كود: ${judge.code}`;
+                document.getElementById('preview-judge-code').textContent = `كود #${judge.code}`;
                 document.getElementById('preview-judge-name').textContent = judge.name;
                 document.getElementById('preview-judge-role').textContent = `التخصص / الوظيفة: ${judge.role}`;
-                document.getElementById('preview-judge-category').textContent = `المجال المخصص: ${judge.category}`;
+                document.getElementById('preview-judge-category').textContent = `مجال التحكيم الأساسي: ${judge.category}`;
                 previewCard.classList.remove('hidden');
-                errorBox.classList.add('hidden');
             } else {
                 previewCard.classList.add('hidden');
-                if (code.length >= 3) {
-                    document.getElementById('judge-code-error-text').textContent = 'كود المحكم غير مسجل في القائمة المعتمدة (101 - 130).';
-                    errorBox.classList.remove('hidden');
-                } else {
-                    errorBox.classList.add('hidden');
-                }
             }
         };
 
         window.handleJudgeLogin = async function(e) {
             e.preventDefault();
             const codeInput = document.getElementById('judge-code-input');
-            const code = codeInput ? codeInput.value.trim() : '';
-            const judge = state.judgeCodes[code];
             const errorBox = document.getElementById('judge-code-error');
             const errorText = document.getElementById('judge-code-error-text');
             const loginBtn = document.getElementById('btn-judge-login');
             const loginBtnText = document.getElementById('btn-judge-login-text');
 
+            const code = String(codeInput.value || '').trim();
+            const judge = state.judgeCodes[code];
+
             if (!judge) {
-                if (errorText) errorText.textContent = 'كود المحكم غير صحيح. يرجى إدخال الكود الصحيح (من 101 إلى 130).';
+                if (errorText) errorText.textContent = 'كود المحكم غير مسجل. يرجى التأكد من الكود المعتمد (من 101 إلى 130).';
                 if (errorBox) errorBox.classList.remove('hidden');
-                showToast('كود المحكم غير صحيح، يرجى التأكد من الكود المسلم لك', 'error');
                 return;
             }
 
-            if (errorBox) errorBox.classList.add('hidden');
             if (loginBtn) loginBtn.disabled = true;
-            if (loginBtnText) loginBtnText.textContent = 'جاري التحقق من أمان الجهاز وقفل الجلسة...';
+            if (loginBtnText) loginBtnText.textContent = 'جاري التحقق من أمان الجهاز...';
 
             if (state.sheetWebhookUrl) {
                 try {
-                    const checkUrl = `${state.sheetWebhookUrl}?action=claim_session&judgeCode=${encodeURIComponent(judge.code)}&deviceId=${encodeURIComponent(CURRENT_DEVICE_ID)}&judgeName=${encodeURIComponent(judge.name)}`;
-                    const resp = await fetch(checkUrl, { method: 'GET' });
-                    const result = await resp.json();
-
-                    if (result && result.status === 'LOCKED') {
-                        if (errorText) errorText.textContent = result.message || `عذراً، الكود (${judge.code}) مفتوح ومُفعّل حالياً على هاتف آخر! لا يمكن فتح نفس الكود من جهازين في نفس الوقت.`;
+                    const url = `${state.sheetWebhookUrl}?action=claim_session&judgeCode=${encodeURIComponent(judge.code)}&deviceId=${encodeURIComponent(CURRENT_DEVICE_ID)}&judgeName=${encodeURIComponent(judge.name)}`;
+                    const res = await fetch(url, { method: 'GET' });
+                    const data = await res.json();
+                    if (data && data.status === 'LOCKED') {
+                        if (errorText) errorText.textContent = data.message || `عذراً، كود المحكم (${judge.code}) مفتوح حالياً على جهاز آخر.`;
                         if (errorBox) errorBox.classList.remove('hidden');
                         if (loginBtn) loginBtn.disabled = false;
                         if (loginBtnText) loginBtnText.textContent = 'دخول آمن (جهاز واحد) وبدء التحكيم';
-                        showToast('تم حظر الدخول المزدوج: هذا الكود مفتوح على موبايل آخر حالياً!', 'error');
                         return;
                     }
-                } catch (err) {
-                    console.warn('Cloud session check fallback:', err);
-                }
+                } catch (err) {}
             }
 
-            const localLocks = JSON.parse(localStorage.getItem(LOCAL_LOCKS_KEY) || '{}');
+            const localLocks = JSON.parse(safeStorage.getItem(LOCAL_LOCKS_KEY) || '{}');
             if (localLocks[judge.code] && localLocks[judge.code] !== CURRENT_DEVICE_ID) {
                 if (errorText) errorText.textContent = `عذراً، الكود (${judge.code}) مقفول حالياً على جهاز آخر.`;
                 if (errorBox) errorBox.classList.remove('hidden');
@@ -1165,7 +1125,7 @@
                 return;
             }
             localLocks[judge.code] = CURRENT_DEVICE_ID;
-            localStorage.setItem(LOCAL_LOCKS_KEY, JSON.stringify(localLocks));
+            safeStorage.setItem(LOCAL_LOCKS_KEY, JSON.stringify(localLocks));
 
             if (loginBtn) loginBtn.disabled = false;
             if (loginBtnText) loginBtnText.textContent = 'دخول آمن (جهاز واحد) وبدء التحكيم';
@@ -1179,7 +1139,7 @@
                 phone: judge.code,
                 deviceId: CURRENT_DEVICE_ID
             };
-            localStorage.setItem(JUDGE_SESSION_KEY, JSON.stringify(state.activeJudge));
+            safeStorage.setItem(JUDGE_SESSION_KEY, JSON.stringify(state.activeJudge));
             renderJudgeWorkspace();
             showToast(`أهلاً بك ${judge.name} — تم تأمين جلستك حصرياً على هذا الموبايل`, 'success');
         };
@@ -1187,9 +1147,9 @@
         window.logoutJudge = async function() {
             const currentCode = state.activeJudge ? state.activeJudge.code : null;
             if (currentCode) {
-                const localLocks = JSON.parse(localStorage.getItem(LOCAL_LOCKS_KEY) || '{}');
+                const localLocks = JSON.parse(safeStorage.getItem(LOCAL_LOCKS_KEY) || '{}');
                 delete localLocks[currentCode];
-                localStorage.setItem(LOCAL_LOCKS_KEY, JSON.stringify(localLocks));
+                safeStorage.setItem(LOCAL_LOCKS_KEY, JSON.stringify(localLocks));
 
                 if (state.sheetWebhookUrl) {
                     try {
@@ -1199,39 +1159,9 @@
             }
             state.activeJudge = null;
             state.selectedProjectCode = null;
-            localStorage.removeItem(JUDGE_SESSION_KEY);
+            safeStorage.removeItem(JUDGE_SESSION_KEY);
             renderJudgeWorkspace();
             showToast('تم تسجيل الخروج وفك ارتباط الجهاز بأمان', 'info');
-        };
-
-        window.releaseSingleJudgeLock = async function(code) {
-            const localLocks = JSON.parse(localStorage.getItem(LOCAL_LOCKS_KEY) || '{}');
-            delete localLocks[code];
-            localStorage.setItem(LOCAL_LOCKS_KEY, JSON.stringify(localLocks));
-
-            if (state.sheetWebhookUrl) {
-                try {
-                    await fetch(`${state.sheetWebhookUrl}?action=release_session&judgeCode=${encodeURIComponent(code)}`, { method: 'GET' });
-                    showToast(`تم فك قفل الجهاز عن الكود (${code}) بنجاح`, 'success');
-                } catch (err) {
-                    showToast(`تم فك القفل المحلي للكود (${code})`, 'info');
-                }
-            } else {
-                showToast(`تم فك قفل الكود (${code})`, 'success');
-            }
-        };
-
-        window.releaseAllJudgeDeviceLocks = async function() {
-            localStorage.removeItem(LOCAL_LOCKS_KEY);
-            if (state.sheetWebhookUrl) {
-                const codes = Object.keys(state.judgeCodes);
-                for (const c of codes) {
-                    try {
-                        await fetch(`${state.sheetWebhookUrl}?action=release_session&judgeCode=${encodeURIComponent(c)}`, { method: 'GET' });
-                    } catch (e) {}
-                }
-            }
-            showToast('تم فك قفل جميع الأجهزة بنجاح', 'success');
         };
 
         function renderJudgeWorkspace() {
@@ -1248,241 +1178,231 @@
             workspace.classList.remove('hidden');
 
             document.getElementById('active-judge-name').textContent = state.activeJudge.name;
-            const codeBadge = document.getElementById('active-judge-code-badge');
-            if (codeBadge) codeBadge.textContent = `كود #${state.activeJudge.code || state.activeJudge.phone || ''}`;
-            document.getElementById('active-judge-meta').textContent = `${state.activeJudge.specialty}`;
+            document.getElementById('active-judge-code-badge').textContent = `كود #${state.activeJudge.code}`;
+            document.getElementById('active-judge-meta').textContent = `${state.activeJudge.role} • مجال ${state.activeJudge.category}`;
 
             const syncPill = document.getElementById('sync-status-pill');
-            if (state.sheetWebhookUrl) {
-                syncPill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-                syncPill.innerHTML = '<i class="fas fa-cloud-arrow-up ml-1"></i> مربوط بشيت Google';
-            } else {
-                syncPill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700';
-                syncPill.innerHTML = '<i class="fas fa-database ml-1"></i> حفظ محلي';
+            if (syncPill) {
+                if (state.sheetWebhookUrl) {
+                    syncPill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+                    syncPill.innerHTML = '<i class="fas fa-cloud-arrow-up ml-1"></i> مربوط بالشيت';
+                } else {
+                    syncPill.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700';
+                    syncPill.innerHTML = '<i class="fas fa-database ml-1"></i> حفظ محلي';
+                }
             }
 
             renderJudgeProjectList();
         }
 
-        function getJudgeEvalForProject(projectCode) {
-            if (!state.activeJudge) return null;
-            return state.evaluations.find(ev =>
-                ev.projectCode === projectCode &&
-                ev.judgeName.trim() === state.activeJudge.name.trim()
+        function getJudgeCompletedCodes() {
+            if (!state.activeJudge) return new Set();
+            return new Set(
+                state.evaluations
+                    .filter(ev => ev.judgeCode === state.activeJudge.code)
+                    .map(ev => ev.projectCode)
             );
         }
 
         window.renderJudgeProjectList = function() {
-            const search = (document.getElementById('judge-search').value || '').toLowerCase().trim();
+            const listEl = document.getElementById('judge-project-list');
+            const search = (document.getElementById('judge-search').value || '').trim().toLowerCase();
             const catFilter = document.getElementById('judge-category-filter').value;
             const statusFilter = document.getElementById('judge-status-filter').value;
 
-            const myCompletedCodes = new Set(
-                state.evaluations
-                    .filter(ev => ev.judgeName.trim() === state.activeJudge.name.trim())
-                    .map(ev => ev.projectCode)
-            );
-            document.getElementById('judge-completed-count').textContent = `${myCompletedCodes.size} من ${state.projects.length}`;
+            const completedSet = getJudgeCompletedCodes();
+            document.getElementById('judge-completed-count').textContent = `${completedSet.size} من ${state.projects.length}`;
 
             const filtered = state.projects.filter(p => {
-                const isDone = myCompletedCodes.has(p.code);
+                const isDone = completedSet.has(p.code);
                 if (statusFilter === 'DONE' && !isDone) return false;
                 if (statusFilter === 'PENDING' && isDone) return false;
                 if (catFilter !== 'ALL' && p.category !== catFilter) return false;
                 if (search) {
-                    const hay = `${p.code} ${p.title} ${p.students} ${p.school} ${p.administration}`.toLowerCase();
+                    const hay = `${p.code} ${p.title} ${p.students} ${p.school} ${p.category}`.toLowerCase();
                     if (!hay.includes(search)) return false;
                 }
                 return true;
             });
 
             document.getElementById('filtered-count').textContent = filtered.length;
-            const listEl = document.getElementById('judge-project-list');
-            listEl.innerHTML = '';
 
             if (filtered.length === 0) {
-                listEl.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">لا توجد مشاريع مطابقة لخيارات البحث</div>`;
+                listEl.innerHTML = `<div class="p-6 text-center text-xs font-bold text-slate-500">لا توجد مشاريع مطابقة لخيارات البحث</div>`;
                 return;
             }
 
-            filtered.forEach(p => {
-                const existingEval = getJudgeEvalForProject(p.code);
+            listEl.innerHTML = filtered.map(p => {
+                const isDone = completedSet.has(p.code);
                 const isSelected = state.selectedProjectCode === p.code;
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.onclick = () => selectProjectForJudging(p.code);
-                btn.className = `w-full text-right p-3.5 rounded-xl border transition flex items-start justify-between gap-2.5 cursor-pointer ${
-                    isSelected
-                        ? 'bg-isef-50 border-isef-500 shadow-xs'
-                        : 'bg-white border-slate-100 hover:bg-slate-50 hover:border-slate-300'
-                }`;
-
-                btn.innerHTML = `
-                    <div class="space-y-1 flex-1 min-w-0">
-                        <div class="flex items-center gap-2">
-                            <span class="px-2 py-0.5 text-[11px] font-extrabold rounded bg-slate-800 text-white">${p.code}</span>
-                            <span class="text-[11px] text-isef-700 font-bold truncate">${p.category.split(' - ')[0]}</span>
+                return `
+                    <button type="button" onclick="selectProjectForJudging('${p.code}')"
+                        class="w-full text-right p-3 rounded-xl border transition flex items-start justify-between gap-2.5 cursor-pointer ${isSelected ? 'bg-isef-50 border-isef-500 shadow-xs' : 'bg-white border-slate-200 hover:border-isef-300 hover:bg-slate-50'}">
+                        <div class="min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-2 py-0.5 rounded text-[11px] font-black ${isSelected ? 'bg-isef-800 text-white' : 'bg-slate-100 text-isef-900'}">${p.code}</span>
+                                <span class="text-[11px] font-bold text-slate-500 truncate">${p.category}</span>
+                            </div>
+                            <div class="font-extrabold text-slate-900 text-xs sm:text-sm mt-1 leading-snug">${p.title}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5 truncate"><i class="fas fa-user-graduate ml-1 text-slate-400"></i>${p.students}</div>
                         </div>
-                        <div class="font-extrabold text-slate-900 text-xs sm:text-sm leading-snug line-clamp-2">${p.title}</div>
-                        <div class="text-[11px] text-slate-500 truncate"><i class="fas fa-user text-slate-400 ml-1"></i>${p.students}</div>
-                    </div>
-                    <div class="shrink-0 flex flex-col items-end gap-1">
-                        ${existingEval
-                            ? `<span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold"><i class="fas fa-check ml-1"></i>${existingEval.totalScore}/100</span>`
-                            : `<span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold">تقييم</span>`
-                        }
-                    </div>
+                        <div class="shrink-0 mt-0.5">
+                            ${isDone
+                                ? `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[10px] font-extrabold"><i class="fas fa-check"></i> تم</span>`
+                                : `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-100 text-amber-800 text-[10px] font-extrabold">قيّم</span>`
+                            }
+                        </div>
+                    </button>
                 `;
-                listEl.appendChild(btn);
-            });
+            }).join('');
         };
 
         function detectDefaultRubricType(projectCode) {
-            const prefix = (projectCode || '').split('-')[0].toUpperCase();
-            const engineeringPrefixes = ['ROBO', 'EBED', 'ENBM', 'ENEV', 'EGSD', 'ETMK', 'SOFT', 'MATS'];
-            return engineeringPrefixes.includes(prefix) ? 'ENG' : 'SCI';
+            const prefix = String(projectCode || '').split('-')[0].toUpperCase();
+            const engPrefixes = ['ROBO', 'EBED', 'ENBM', 'ENEV', 'EGSD', 'ETMK', 'SOFT', 'MATS'];
+            return engPrefixes.includes(prefix) ? 'ENG' : 'SCI';
         }
 
-        window.setRubricType = function(type) {
-            state.currentRubricType = type;
-            const btnSci = document.getElementById('btn-rubric-sci');
-            const btnEng = document.getElementById('btn-rubric-eng');
-            const descEl = document.getElementById('rubric-type-desc');
-
-            if (type === 'SCI') {
-                if (btnSci) btnSci.className = 'px-3 py-2 rounded-lg text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5 bg-isef-800 text-white shadow-xs';
-                if (btnEng) btnEng.className = 'px-3 py-2 rounded-lg text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-100';
-                if (descEl) descEl.textContent = 'الاستمارة المعتمدة: بحث علمي (سؤال البحث، التصميم، جمع وتحليل البيانات، الإبداع، لوحة العرض، المقابلة)';
-            } else {
-                if (btnEng) btnEng.className = 'px-3 py-2 rounded-lg text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5 bg-isef-800 text-white shadow-xs';
-                if (btnSci) btnSci.className = 'px-3 py-2 rounded-lg text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-100';
-                if (descEl) descEl.textContent = 'الاستمارة المعتمدة: تصميم هندسي (المشكلة الهندسية، التصميم والنموذج الأولي، البناء والاختبار، الإبداع، لوحة العرض، المقابلة)';
-            }
-            renderRubricCriteria();
-        };
-
         window.selectProjectForJudging = function(code) {
-            state.selectedProjectCode = code;
-            const project = state.projects.find(p => p.code === code);
-            if (!project) return;
+            const proj = state.projects.find(p => p.code === code);
+            if (!proj) return;
 
+            state.selectedProjectCode = code;
             document.getElementById('no-project-selected').classList.add('hidden');
             document.getElementById('rubric-form-container').classList.remove('hidden');
 
-            document.getElementById('rubric-code').textContent = project.code;
-            document.getElementById('rubric-category').textContent = project.category;
-            document.getElementById('rubric-title').textContent = project.title;
-            document.getElementById('rubric-students').textContent = project.students;
-            document.getElementById('rubric-school').textContent = project.school;
-            document.getElementById('rubric-admin').textContent = project.administration;
+            document.getElementById('rubric-code').textContent = proj.code;
+            document.getElementById('rubric-category').textContent = proj.category;
+            document.getElementById('rubric-title').textContent = proj.title;
+            document.getElementById('rubric-students').textContent = proj.students;
+            document.getElementById('rubric-school').textContent = proj.school;
+            document.getElementById('rubric-admin').textContent = proj.admin;
 
-            const existingEval = getJudgeEvalForProject(code);
-            const badge = document.getElementById('rubric-already-evaluated-badge');
+            const existing = state.evaluations.find(ev => ev.projectCode === code && ev.judgeCode === state.activeJudge.code);
+            const alreadyBadge = document.getElementById('rubric-already-evaluated-badge');
 
-            if (existingEval) {
-                badge.classList.remove('hidden');
-                state.currentRubricType = existingEval.rubricType || detectDefaultRubricType(code);
-                state.currentScores = {
-                    c1: existingEval.scores.c1 || 0,
-                    c2: existingEval.scores.c2 || 0,
-                    c3: existingEval.scores.c3 || 0,
-                    c4: existingEval.scores.c4 || 0,
-                    c5: existingEval.scores.c5 || 0,
-                    c6: existingEval.scores.c6 || 0
-                };
-                document.getElementById('rubric-notes').value = existingEval.notes || '';
+            if (existing) {
+                alreadyBadge.classList.remove('hidden');
+                state.currentRubricType = existing.rubricType || detectDefaultRubricType(code);
+                state.currentScores = { ...existing.scores };
+                document.getElementById('rubric-notes').value = existing.notes || '';
             } else {
-                badge.classList.add('hidden');
+                alreadyBadge.classList.add('hidden');
                 state.currentRubricType = detectDefaultRubricType(code);
                 state.currentScores = { c1: 0, c2: 0, c3: 0, c4: 0, c5: 0, c6: 0 };
                 document.getElementById('rubric-notes').value = '';
             }
 
-            setRubricType(state.currentRubricType);
+            setRubricType(state.currentRubricType, true);
             renderJudgeProjectList();
 
             if (window.innerWidth < 1024) {
-                document.getElementById('rubric-form-container').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                document.getElementById('judge-rubric-column').scrollIntoView({ behavior: 'smooth', block: 'start' });
             }
         };
 
-        function renderRubricCriteria() {
-            const container = document.getElementById('criteria-container');
-            container.innerHTML = '';
-            const activeRubric = RUBRICS[state.currentRubricType] || RUBRICS.SCI;
+        window.scrollToProjectsList = function() {
+            document.getElementById('judge-projects-column').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
 
-            activeRubric.criteria.forEach((crit, idx) => {
+        window.setRubricType = function(type, keepScores = false) {
+            state.currentRubricType = type;
+            const btnSci = document.getElementById('btn-rubric-sci');
+            const btnEng = document.getElementById('btn-rubric-eng');
+
+            if (type === 'SCI') {
+                btnSci.className = 'px-3 py-2 rounded-lg text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5 bg-isef-800 text-white shadow-xs';
+                btnEng.className = 'px-3 py-2 rounded-lg text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-100';
+            } else {
+                btnEng.className = 'px-3 py-2 rounded-lg text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5 bg-isef-800 text-white shadow-xs';
+                btnSci.className = 'px-3 py-2 rounded-lg text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5 text-slate-600 hover:bg-slate-100';
+            }
+
+            if (!keepScores) {
+                state.currentScores = { c1: 0, c2: 0, c3: 0, c4: 0, c5: 0, c6: 0 };
+            }
+            renderCriteriaInputs();
+            recalculateTotalScore();
+        };
+
+        function getCriterionLevelBadge(val, max) {
+            const pct = (val / max) * 100;
+            if (val === 0) return { label: 'لم يُقيّم', cls: 'bg-slate-100 text-slate-500' };
+            if (pct >= 85) return { label: 'ممتاز', cls: 'bg-emerald-100 text-emerald-800' };
+            if (pct >= 65) return { label: 'جيد', cls: 'bg-sky-100 text-sky-800' };
+            if (pct >= 40) return { label: 'متوسط', cls: 'bg-amber-100 text-amber-800' };
+            return { label: 'ضعيف', cls: 'bg-rose-100 text-rose-800' };
+        }
+
+        function renderCriteriaInputs() {
+            const rubric = RUBRICS[state.currentRubricType];
+            const container = document.getElementById('criteria-container');
+
+            container.innerHTML = rubric.criteria.map((crit, idx) => {
                 const val = state.currentScores[crit.id] || 0;
-                const card = document.createElement('div');
-                card.className = 'p-3.5 sm:p-4 rounded-xl border border-slate-200 bg-white hover:border-isef-300 transition space-y-2.5';
-                card.innerHTML = `
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <span class="text-[11px] font-extrabold text-isef-700 bg-isef-50 px-2 py-0.5 rounded ml-1">معيار ${idx + 1}</span>
-                            <h4 class="font-extrabold text-slate-900 text-xs sm:text-sm inline">${crit.name}</h4>
-                            <p class="text-[11px] text-slate-600 mt-1.5 leading-relaxed">${crit.desc}</p>
+                const badge = getCriterionLevelBadge(val, crit.max);
+                return `
+                    <div class="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 shadow-2xs space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-5 h-5 rounded-md bg-isef-100 text-isef-800 text-[11px] font-black flex items-center justify-center">${idx + 1}</span>
+                                    <h4 class="font-extrabold text-slate-900 text-xs sm:text-sm">${crit.name}</h4>
+                                </div>
+                                <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">${crit.desc}</p>
+                            </div>
+                            <div class="text-left shrink-0">
+                                <div class="px-2.5 py-1 rounded-xl bg-isef-900 text-white font-black text-sm text-center">
+                                    <span id="val-${crit.id}">${val}</span> <span class="text-[10px] text-isef-200 font-bold">/ ${crit.max}</span>
+                                </div>
+                                <span id="lvl-${crit.id}" class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-extrabold ${badge.cls}">${badge.label}</span>
+                            </div>
                         </div>
-                        <div class="shrink-0 flex items-center gap-1 bg-slate-100 px-2.5 py-1.5 rounded-lg border border-slate-200">
-                            <input type="number" id="num-${crit.id}" min="0" max="${crit.max}" value="${val}"
+
+                        <div class="flex items-center gap-3 pt-1">
+                            <span class="text-[11px] font-bold text-slate-400">0</span>
+                            <input type="range" min="0" max="${crit.max}" step="1" value="${val}"
                                 oninput="updateCriterionScore('${crit.id}', this.value, ${crit.max})"
-                                class="w-11 text-center font-black text-isef-900 bg-transparent text-sm outline-none">
-                            <span class="text-xs font-bold text-slate-500">/ ${crit.max}</span>
-                        </div>
-                    </div>
-                    <div class="pt-1">
-                        <input type="range" id="range-${crit.id}" min="0" max="${crit.max}" step="1" value="${val}"
-                            oninput="updateCriterionScore('${crit.id}', this.value, ${crit.max})"
-                            class="w-full">
-                        <div class="grid grid-cols-4 gap-1 text-[10px] font-bold text-center mt-2">
-                            <div class="bg-rose-50 text-rose-700 border border-rose-200 rounded py-1">ضعيف (${crit.levels.weak})</div>
-                            <div class="bg-amber-50 text-amber-700 border border-amber-200 rounded py-1">متوسط (${crit.levels.avg})</div>
-                            <div class="bg-sky-50 text-sky-700 border border-sky-200 rounded py-1">جيد (${crit.levels.good})</div>
-                            <div class="bg-emerald-50 text-emerald-700 border border-emerald-200 rounded py-1">ممتاز (${crit.levels.exc})</div>
+                                class="flex-1">
+                            <span class="text-[11px] font-bold text-slate-600">${crit.max}</span>
                         </div>
                     </div>
                 `;
-                container.appendChild(card);
-            });
-            recalcTotalScore();
+            }).join('');
         }
 
-        window.updateCriterionScore = function(id, rawVal, max) {
-            let val = parseInt(rawVal, 10);
-            if (isNaN(val) || val < 0) val = 0;
-            if (val > max) val = max;
-            state.currentScores[id] = val;
+        window.updateCriterionScore = function(critId, rawVal, max) {
+            const val = Math.max(0, Math.min(max, parseInt(rawVal, 10) || 0));
+            state.currentScores[critId] = val;
 
-            const numEl = document.getElementById(`num-${id}`);
-            const rangeEl = document.getElementById(`range-${id}`);
-            if (numEl && numEl.value != val) numEl.value = val;
-            if (rangeEl && rangeEl.value != val) rangeEl.value = val;
-
-            recalcTotalScore();
+            const valEl = document.getElementById(`val-${critId}`);
+            const lvlEl = document.getElementById(`lvl-${critId}`);
+            if (valEl) valEl.textContent = val;
+            if (lvlEl) {
+                const badge = getCriterionLevelBadge(val, max);
+                lvlEl.textContent = badge.label;
+                lvlEl.className = `inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-extrabold ${badge.cls}`;
+            }
+            recalculateTotalScore();
         };
 
-        function recalcTotalScore() {
+        function recalculateTotalScore() {
             const s = state.currentScores;
             const total = (s.c1 || 0) + (s.c2 || 0) + (s.c3 || 0) + (s.c4 || 0) + (s.c5 || 0) + (s.c6 || 0);
-            document.getElementById('rubric-total-score').textContent = total;
+
+            const totalEl = document.getElementById('rubric-total-score');
             const livePill = document.getElementById('rubric-live-score-pill');
+            const gradeLabel = document.getElementById('rubric-grade-label');
+
+            if (totalEl) totalEl.textContent = total;
             if (livePill) livePill.textContent = `المجموع: ${total} / 100`;
 
-            const label = document.getElementById('rubric-grade-label');
-            if (total === 0) {
-                label.textContent = 'يرجى تحريك أشرطة الدرجات';
-                label.className = 'text-xs font-bold text-slate-500 mt-0.5';
-            } else if (total >= 85) {
-                label.textContent = 'تقدير ممتاز — مشروع مؤهل للمنافسة بقوة';
-                label.className = 'text-xs font-extrabold text-emerald-700 mt-0.5';
-            } else if (total >= 70) {
-                label.textContent = 'تقدير جيد جداً — مستوى متميز';
-                label.className = 'text-xs font-extrabold text-isef-700 mt-0.5';
-            } else if (total >= 50) {
-                label.textContent = 'تقدير جيد — يحتاج بعض التحسينات';
-                label.className = 'text-xs font-bold text-amber-700 mt-0.5';
-            } else {
-                label.textContent = 'تقدير مقبول / ضعيف';
-                label.className = 'text-xs font-bold text-rose-700 mt-0.5';
+            if (gradeLabel) {
+                if (total === 0) gradeLabel.textContent = 'يرجى تحريك أشرطة الدرجات لتقييم المشروع';
+                else if (total >= 85) gradeLabel.textContent = 'التقدير العام: ممتاز ومؤهل للمنافسة بقوة';
+                else if (total >= 70) gradeLabel.textContent = 'التقدير العام: جيد جداً';
+                else if (total >= 50) gradeLabel.textContent = 'التقدير العام: متوسط';
+                else gradeLabel.textContent = 'التقدير العام: يحتاج إلى تطوير';
             }
             return total;
         }
@@ -1491,46 +1411,40 @@
             e.preventDefault();
             if (!state.activeJudge || !state.selectedProjectCode) return;
 
-            const project = state.projects.find(p => p.code === state.selectedProjectCode);
-            const totalScore = recalcTotalScore();
-            const notes = document.getElementById('rubric-notes').value.trim();
+            const proj = state.projects.find(p => p.code === state.selectedProjectCode);
+            if (!proj) return;
 
-            if (totalScore === 0) {
-                showToast('يرجى إدخال درجات التقييم أولاً قبل الحفظ', 'error');
-                return;
-            }
+            const totalScore = recalculateTotalScore();
+            const notes = (document.getElementById('rubric-notes').value || '').trim();
+            const rubric = RUBRICS[state.currentRubricType];
 
-            const activeRubric = RUBRICS[state.currentRubricType] || RUBRICS.SCI;
-            const evalRecord = {
-                id: `${project.code}_${state.activeJudge.name.trim()}`,
-                projectCode: project.code,
-                projectTitle: project.title,
-                projectCategory: project.category,
-                projectStudents: project.students,
-                projectSchool: project.school,
-                projectAdministration: project.administration,
-                rubricType: activeRubric.type,
-                rubricLabel: activeRubric.label,
-                judgeName: state.activeJudge.name.trim(),
+            const evalObj = {
+                id: `${proj.code}_${state.activeJudge.code}`,
+                timestamp: new Date().toISOString(),
+                projectCode: proj.code,
+                projectTitle: proj.title,
+                projectCategory: proj.category,
+                projectStudents: proj.students,
+                projectSchool: proj.school,
+                projectAdministration: proj.admin,
+                rubricType: state.currentRubricType,
+                rubricLabel: rubric.label,
+                judgeCode: state.activeJudge.code,
+                judgeName: state.activeJudge.name,
                 judgeSpecialty: state.activeJudge.specialty,
-                judgeCode: state.activeJudge.code || state.activeJudge.phone || '',
-                judgePhone: state.activeJudge.phone || state.activeJudge.code || '',
                 scores: { ...state.currentScores },
-                totalScore: totalScore,
-                notes: notes,
-                timestamp: new Date().toISOString()
+                totalScore,
+                notes
             };
 
-            const existingIdx = state.evaluations.findIndex(ev => ev.id === evalRecord.id);
-            if (existingIdx >= 0) {
-                state.evaluations[existingIdx] = evalRecord;
-            } else {
-                state.evaluations.push(evalRecord);
-            }
+            const existingIdx = state.evaluations.findIndex(ev => ev.id === evalObj.id);
+            if (existingIdx >= 0) state.evaluations[existingIdx] = evalObj;
+            else state.evaluations.push(evalObj);
 
             saveEvaluations();
-            renderJudgeProjectList();
             document.getElementById('rubric-already-evaluated-badge').classList.remove('hidden');
+            renderJudgeProjectList();
+            showToast(`تم حفظ تقييم مشروع (${proj.code}) بدرجة ${totalScore}/100 بنجاح!`, 'success');
 
             if (state.sheetWebhookUrl) {
                 try {
@@ -1538,46 +1452,39 @@
                         method: 'POST',
                         mode: 'no-cors',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(evalRecord)
+                        body: JSON.stringify(evalObj)
                     });
-                    showToast(`تم حفظ تقييم (${project.code}) وإرساله لشيت Google بنجاح!`, 'success');
-                } catch (err) {
-                    showToast(`تم حفظ تقييم (${project.code}) محلياً (تعذر الاتصال بالسحابة)`, 'info');
-                }
-            } else {
-                showToast(`تم اعتماد وحفظ تقييم المشروع (${project.code}) بنجاح (${totalScore}/100)`, 'success');
+                } catch (err) {}
             }
         };
 
-        // ==================== PRINT SINGLE RUBRIC MODAL ====================
         window.printCurrentJudgeRubric = function() {
             if (!state.activeJudge || !state.selectedProjectCode) return;
-            const existingEval = getJudgeEvalForProject(state.selectedProjectCode);
-            if (existingEval) {
-                openSingleRubricPrintModal(existingEval);
-                return;
-            }
-            const project = state.projects.find(p => p.code === state.selectedProjectCode);
-            const activeRubric = RUBRICS[state.currentRubricType] || RUBRICS.SCI;
-            const totalScore = recalcTotalScore();
+            const proj = state.projects.find(p => p.code === state.selectedProjectCode);
+            if (!proj) return;
+
+            const totalScore = recalculateTotalScore();
             const notes = (document.getElementById('rubric-notes').value || '').trim();
-            openSingleRubricPrintModal({
-                projectCode: project.code,
-                projectTitle: project.title,
-                projectCategory: project.category,
-                projectStudents: project.students,
-                projectSchool: project.school,
-                projectAdministration: project.administration,
-                rubricType: activeRubric.type,
-                rubricLabel: activeRubric.label,
+            const rubric = RUBRICS[state.currentRubricType];
+
+            const tempEval = {
+                projectCode: proj.code,
+                projectTitle: proj.title,
+                projectCategory: proj.category,
+                projectStudents: proj.students,
+                projectSchool: proj.school,
+                projectAdministration: proj.admin,
+                rubricType: state.currentRubricType,
+                rubricLabel: rubric.label,
+                judgeCode: state.activeJudge.code,
                 judgeName: state.activeJudge.name,
                 judgeSpecialty: state.activeJudge.specialty,
-                judgeCode: state.activeJudge.code || '',
                 scores: { ...state.currentScores },
-                totalScore: totalScore,
-                notes: notes,
+                totalScore,
+                notes,
                 timestamp: new Date().toISOString()
-            });
+            };
+            openSingleRubricPrintModal(tempEval);
         };
 
         window.printEvalById = function(evalId) {
@@ -1586,80 +1493,90 @@
         };
 
         window.openSingleRubricPrintModal = function(ev) {
-            const rubricObj = RUBRICS[ev.rubricType] || RUBRICS.SCI;
+            const rubric = RUBRICS[ev.rubricType || detectDefaultRubricType(ev.projectCode)];
             const logoHtml = state.customLogo
                 ? `<img src="${state.customLogo}" alt="شعار المعرض" class="h-16 w-16 object-contain">`
                 : `<div class="w-14 h-14 rounded-xl bg-isef-900 text-gold-400 flex items-center justify-center text-2xl font-black">ISEF</div>`;
 
-            const rowsHtml = rubricObj.criteria.map((c, idx) => {
-                const scoreVal = (ev.scores && ev.scores[c.id] !== undefined) ? ev.scores[c.id] : 0;
+            const rowsHtml = rubric.criteria.map((c, i) => {
+                const sc = (ev.scores && ev.scores[c.id]) || 0;
+                const lvl = getCriterionLevelBadge(sc, c.max);
                 return `
                     <tr class="border-b border-slate-300">
-                        <td class="p-2.5 border-l border-slate-300">
-                            <div class="font-extrabold text-xs text-slate-900">${idx + 1}. ${c.name} (${c.max} درجات)</div>
-                            <div class="text-[10px] text-slate-600 mt-0.5 leading-relaxed">${c.desc}</div>
+                        <td class="py-2.5 px-3 text-center font-bold border-l border-slate-300">${i + 1}</td>
+                        <td class="py-2.5 px-3 border-l border-slate-300">
+                            <div class="font-extrabold text-slate-900 text-xs sm:text-sm">${c.name}</div>
+                            <div class="text-[11px] text-slate-600 mt-0.5">${c.desc}</div>
                         </td>
-                        <td class="p-2 text-center border-l border-slate-300 text-[10px] text-slate-600">${c.levels.weak}</td>
-                        <td class="p-2 text-center border-l border-slate-300 text-[10px] text-slate-600">${c.levels.avg}</td>
-                        <td class="p-2 text-center border-l border-slate-300 text-[10px] text-slate-600">${c.levels.good}</td>
-                        <td class="p-2 text-center border-l border-slate-300 text-[10px] text-slate-600">${c.levels.exc}</td>
-                        <td class="p-2.5 text-center font-black text-sm bg-slate-100 text-isef-900">${scoreVal} / ${c.max}</td>
+                        <td class="py-2.5 px-3 text-center font-bold border-l border-slate-300">${c.max}</td>
+                        <td class="py-2.5 px-3 text-center font-black text-base text-isef-900 border-l border-slate-300">${sc}</td>
+                        <td class="py-2.5 px-3 text-center font-bold text-xs">${lvl.label}</td>
                     </tr>
                 `;
             }).join('');
 
             document.getElementById('single-rubric-print-body').innerHTML = `
-                <div class="border-2 border-slate-800 rounded-xl p-4 sm:p-6 space-y-4">
+                <div class="border-2 border-slate-800 rounded-xl p-5 space-y-4">
                     <div class="flex items-center justify-between border-b-2 border-slate-800 pb-3">
                         <div class="flex items-center gap-3">
                             ${logoHtml}
                             <div>
-                                <h2 class="text-lg font-black text-slate-900">معرض القاهرة للعلوم والهندسة (ISEF)</h2>
-                                <p class="text-xs font-bold text-slate-600">قطاع شرق القاهرة — استمارة تحكيم (${rubricObj.label})</p>
+                                <h2 class="text-lg font-black text-isef-950">معرض قطاع شرق القاهرة للعلوم والهندسة (ISEF)</h2>
+                                <p class="text-xs font-bold text-slate-600">استمارة تحكيم رسمية معتمدة — ${rubric.label}</p>
                             </div>
                         </div>
                         <div class="text-left">
-                            <span class="px-3 py-1 bg-slate-900 text-white font-black text-sm rounded">كود: ${ev.projectCode}</span>
-                            <div class="text-[10px] text-slate-500 mt-1">${new Date(ev.timestamp || Date.now()).toLocaleString('ar-EG')}</div>
+                            <div class="px-3 py-1 bg-slate-900 text-white font-black text-sm rounded-lg">${ev.projectCode}</div>
+                            <div class="text-[11px] text-slate-500 mt-1">${new Date(ev.timestamp || Date.now()).toLocaleDateString('ar-EG')}</div>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-lg border border-slate-300">
-                        <div><strong>اسم المشروع:</strong> ${ev.projectTitle}</div>
-                        <div><strong>الفئة العلمية:</strong> ${ev.projectCategory}</div>
-                        <div><strong>أسماء الطلاب:</strong> ${ev.projectStudents || ''}</div>
-                        <div><strong>المدرسة / الإدارة:</strong> ${ev.projectSchool || ''} (${ev.projectAdministration || ''})</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50 p-3.5 rounded-xl border border-slate-300 text-xs">
+                        <div><span class="font-bold text-slate-500">عنوان المشروع:</span> <strong class="text-slate-900">${ev.projectTitle}</strong></div>
+                        <div><span class="font-bold text-slate-500">الفئة العلمية:</span> <strong class="text-slate-900">${ev.projectCategory}</strong></div>
+                        <div><span class="font-bold text-slate-500">أسماء الطلاب:</span> <strong class="text-slate-900">${ev.projectStudents || '-'}</strong></div>
+                        <div><span class="font-bold text-slate-500">المدرسة / الإدارة:</span> <strong class="text-slate-900">${ev.projectSchool || '-'} (${ev.projectAdministration || '-'})</strong></div>
                     </div>
 
-                    <table class="w-full border border-slate-400 border-collapse text-right">
+                    <table class="w-full border-collapse border border-slate-400 text-xs sm:text-sm">
                         <thead>
-                            <tr class="bg-slate-200 border-b border-slate-400 text-[11px] font-black text-slate-800">
-                                <th class="p-2 border-l border-slate-300 w-1/2">المعيار ومؤشرات التقييم</th>
-                                <th class="p-2 text-center border-l border-slate-300">ضعيف</th>
-                                <th class="p-2 text-center border-l border-slate-300">متوسط</th>
-                                <th class="p-2 text-center border-l border-slate-300">جيد</th>
-                                <th class="p-2 text-center border-l border-slate-300">ممتاز</th>
-                                <th class="p-2 text-center bg-slate-300">الدرجة</th>
+                            <tr class="bg-slate-200 border-b border-slate-400 font-extrabold text-slate-900">
+                                <th class="py-2 px-2 text-center w-10 border-l border-slate-400">م</th>
+                                <th class="py-2 px-3 text-right border-l border-slate-400">معيار التقييم ومؤشرات الأداء</th>
+                                <th class="py-2 px-2 text-center w-20 border-l border-slate-400">العظمى</th>
+                                <th class="py-2 px-2 text-center w-20 border-l border-slate-400">الدرجة</th>
+                                <th class="py-2 px-2 text-center w-24">التقدير</th>
                             </tr>
                         </thead>
                         <tbody>
                             ${rowsHtml}
-                            <tr class="bg-slate-100 font-black text-sm">
-                                <td colspan="5" class="p-2.5 text-left border-l border-slate-300">المجموع الكلي النهائي (من 100 درجة):</td>
-                                <td class="p-2.5 text-center text-base text-isef-900">${ev.totalScore} / 100</td>
+                            <tr class="bg-slate-100 font-black text-slate-950">
+                                <td colspan="2" class="py-3 px-3 text-left border-l border-slate-400">المجموع الكلي المستحق للطالب</td>
+                                <td class="py-3 px-2 text-center border-l border-slate-400">100</td>
+                                <td class="py-3 px-2 text-center text-lg text-isef-900 border-l border-slate-400">${ev.totalScore}</td>
+                                <td class="py-3 px-2 text-center">${ev.totalScore >= 85 ? 'ممتاز' : ev.totalScore >= 70 ? 'جيد جداً' : ev.totalScore >= 50 ? 'متوسط' : 'ضعيف'}</td>
                             </tr>
                         </tbody>
                     </table>
 
-                    <div class="text-xs border border-slate-300 rounded-lg p-3 bg-slate-50">
-                        <strong>ملاحظات وتوصيات المحكم:</strong>
-                        <p class="mt-1 text-slate-700">${ev.notes || 'لا توجد ملاحظات إضافية.'}</p>
+                    <div class="border border-slate-300 rounded-xl p-3 text-xs">
+                        <span class="font-extrabold text-slate-700 block mb-1">ملاحظات المحكم وتوصياته:</span>
+                        <p class="text-slate-800 min-h-[32px]">${ev.notes || 'لا توجد ملاحظات إضافية مسجلة.'}</p>
                     </div>
 
-                    <div class="grid grid-cols-3 gap-4 pt-4 text-xs font-bold text-slate-800 border-t border-slate-300">
-                        <div>اسم المحكم: <span class="font-black">${ev.judgeName}</span> (كود: ${ev.judgeCode || ''})</div>
-                        <div>التخصص: ${ev.judgeSpecialty || ''}</div>
-                        <div class="text-left">التوقيع: ..............................</div>
+                    <div class="grid grid-cols-3 gap-4 pt-4 text-center text-xs font-bold text-slate-700">
+                        <div>
+                            <div>اسم المحكم المعتمد</div>
+                            <div class="font-black text-slate-950 mt-1">${ev.judgeName} (كود #${ev.judgeCode})</div>
+                        </div>
+                        <div>
+                            <div>توقيع المحكم</div>
+                            <div class="mt-3 border-b border-dashed border-slate-400 w-32 mx-auto"></div>
+                        </div>
+                        <div>
+                            <div>اعتماد لجنة التحكيم</div>
+                            <div class="mt-3 border-b border-dashed border-slate-400 w-32 mx-auto"></div>
+                        </div>
                     </div>
                 </div>
             `;
@@ -1670,151 +1587,141 @@
             document.getElementById('single-rubric-print-modal').classList.add('hidden');
         };
 
-        // ==================== ADMIN DASHBOARD LOGIC ====================
+        // ==================== ADMIN PANEL FUNCTIONS ====================
         window.unlockAdminPanel = function(e) {
             e.preventDefault();
-            const pin = document.getElementById('admin-pin-input').value.trim();
+            const pin = (document.getElementById('admin-pin-input').value || '').trim();
             if (pin === ADMIN_PIN) {
                 state.adminUnlocked = true;
                 document.getElementById('admin-lock-screen').classList.add('hidden');
                 document.getElementById('admin-dashboard-content').classList.remove('hidden');
                 renderAdminDashboard();
-                showToast('تم فتح لوحة نتائج اللجنة المنظمة بنجاح', 'success');
+                showToast('تم فتح لوحة النتائج بنجاح', 'success');
             } else {
-                showToast('الرقم السري غير صحيح! (الرقم الافتراضي: 1324)', 'error');
+                showToast('الرقم السري غير صحيح!', 'error');
             }
         };
 
-        function getAggregatedResults() {
+        function getProjectAggregates() {
             return state.projects.map(p => {
-                const projEvals = state.evaluations.filter(ev => ev.projectCode === p.code);
-                const count = projEvals.length;
-                const sum = projEvals.reduce((acc, item) => acc + (Number(item.totalScore) || 0), 0);
-                const avg = count > 0 ? Number((sum / count).toFixed(2)) : 0;
-                return { ...p, evals: projEvals, count, avg };
+                const evals = state.evaluations.filter(ev => ev.projectCode === p.code);
+                const count = evals.length;
+                const avg = count > 0 ? evals.reduce((sum, item) => sum + (Number(item.totalScore) || 0), 0) / count : 0;
+                return { ...p, evals, count, avg };
             });
         }
 
-        window.renderAdminDashboard = function() {
-            const agg = getAggregatedResults();
-            const evaluatedProjectsCount = agg.filter(p => p.count > 0).length;
-            const totalEvalsCount = state.evaluations.length;
-            const overallAvg = totalEvalsCount > 0
-                ? (state.evaluations.reduce((s, e) => s + (Number(e.totalScore) || 0), 0) / totalEvalsCount).toFixed(1)
+        function renderAdminDashboard() {
+            const aggs = getProjectAggregates();
+            const totalEvals = state.evaluations.length;
+            const evaluatedProjectsCount = aggs.filter(p => p.count > 0).length;
+            const overallAvg = totalEvals > 0
+                ? (state.evaluations.reduce((s, e) => s + (Number(e.totalScore) || 0), 0) / totalEvals).toFixed(1)
                 : '0.0';
 
             document.getElementById('kpi-total-projects').textContent = state.projects.length;
-            document.getElementById('kpi-total-evals').textContent = totalEvalsCount;
+            document.getElementById('kpi-total-evals').textContent = totalEvals;
             document.getElementById('kpi-evaluated-projects').textContent = `${evaluatedProjectsCount} / ${state.projects.length}`;
             document.getElementById('kpi-avg-score').textContent = overallAvg;
 
             renderAdminTable();
-        };
+        }
 
         window.renderAdminTable = function() {
-            const search = (document.getElementById('admin-search').value || '').toLowerCase().trim();
+            const tbody = document.getElementById('admin-results-tbody');
+            const search = (document.getElementById('admin-search').value || '').trim().toLowerCase();
             const catFilter = document.getElementById('admin-category-filter').value;
-            const sortFilter = document.getElementById('admin-sort-filter').value;
+            const sortBy = document.getElementById('admin-sort-filter').value;
 
-            let list = getAggregatedResults().filter(p => {
+            let list = getProjectAggregates().filter(p => {
                 if (catFilter !== 'ALL' && p.category !== catFilter) return false;
                 if (search) {
-                    const hay = `${p.code} ${p.title} ${p.students} ${p.school} ${p.administration}`.toLowerCase();
+                    const hay = `${p.code} ${p.title} ${p.students} ${p.school} ${p.category}`.toLowerCase();
                     if (!hay.includes(search)) return false;
                 }
                 return true;
             });
 
-            if (sortFilter === 'SCORE_DESC') {
-                list.sort((a, b) => b.avg - a.avg || b.count - a.count || a.code.localeCompare(b.code));
-            } else if (sortFilter === 'COUNT_DESC') {
-                list.sort((a, b) => b.count - a.count || b.avg - a.avg);
-            } else {
-                list.sort((a, b) => a.code.localeCompare(b.code));
-            }
+            if (sortBy === 'SCORE_DESC') list.sort((a, b) => b.avg - a.avg || b.count - a.count);
+            else if (sortBy === 'COUNT_DESC') list.sort((a, b) => b.count - a.count || b.avg - a.avg);
+            else list.sort((a, b) => a.code.localeCompare(b.code));
 
-            const tbody = document.getElementById('admin-results-tbody');
-            tbody.innerHTML = list.map((p, idx) => `
-                <tr class="hover:bg-slate-50 transition">
-                    <td class="py-3 px-2.5 sm:px-3 text-center font-black ${idx < 3 && p.avg > 0 ? 'text-amber-600' : 'text-slate-500'}">${idx + 1}</td>
-                    <td class="py-3 px-2.5 sm:px-3 font-extrabold text-isef-800 whitespace-nowrap">${p.code}</td>
-                    <td class="py-3 px-2.5 sm:px-3">
-                        <div class="font-extrabold text-slate-900 leading-snug">${p.title}</div>
-                        <div class="text-[11px] text-slate-500 mt-0.5">${p.category.split(' - ')[0]}</div>
-                    </td>
-                    <td class="py-3 px-2.5 sm:px-3 hidden md:table-cell">
-                        <div class="font-bold text-slate-700">${p.students}</div>
-                        <div class="text-[11px] text-slate-500">${p.school}</div>
-                    </td>
-                    <td class="py-3 px-2.5 sm:px-3 text-center">
-                        <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${p.count > 0 ? 'bg-isef-100 text-isef-800' : 'bg-slate-100 text-slate-400'}">${p.count}</span>
-                    </td>
-                    <td class="py-3 px-2.5 sm:px-3 text-center">
-                        <span class="px-2.5 py-1 rounded-lg text-xs font-black ${p.avg >= 85 ? 'bg-emerald-100 text-emerald-800' : p.avg > 0 ? 'bg-amber-50 text-amber-800' : 'bg-slate-100 text-slate-400'}">
-                            ${p.avg > 0 ? p.avg : '—'}
-                        </span>
-                    </td>
-                    <td class="py-3 px-2.5 sm:px-3 text-center no-print">
-                        <button type="button" onclick="openProjectDetails('${p.code}')" class="px-3 py-1.5 rounded-lg bg-isef-50 hover:bg-isef-100 text-isef-800 text-xs font-extrabold transition cursor-pointer">
-                            عرض التقييمات
-                        </button>
-                    </td>
-                </tr>
-            `).join('');
+            tbody.innerHTML = list.map((p, idx) => {
+                const rankBadge = idx === 0 && p.count > 0
+                    ? '<span class="px-2 py-0.5 rounded-full bg-gold-400 text-isef-950 font-black text-xs">1</span>'
+                    : idx === 1 && p.count > 0
+                    ? '<span class="px-2 py-0.5 rounded-full bg-slate-300 text-slate-900 font-black text-xs">2</span>'
+                    : idx === 2 && p.count > 0
+                    ? '<span class="px-2 py-0.5 rounded-full bg-amber-600 text-white font-black text-xs">3</span>'
+                    : `<span class="font-bold text-slate-500">${idx + 1}</span>`;
+
+                return `
+                    <tr class="hover:bg-slate-50 transition">
+                        <td class="py-3 px-2.5 sm:px-3 text-center">${rankBadge}</td>
+                        <td class="py-3 px-2.5 sm:px-3 font-black text-isef-800 whitespace-nowrap">${p.code}</td>
+                        <td class="py-3 px-2.5 sm:px-3">
+                            <div class="font-extrabold text-slate-900">${p.title}</div>
+                            <div class="text-[11px] text-slate-500">${p.category}</div>
+                        </td>
+                        <td class="py-3 px-2.5 sm:px-3 hidden md:table-cell">
+                            <div class="font-bold text-slate-700">${p.students}</div>
+                            <div class="text-[11px] text-slate-500">${p.school} • ${p.admin}</div>
+                        </td>
+                        <td class="py-3 px-2.5 sm:px-3 text-center">
+                            <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${p.count >= 3 ? 'bg-emerald-100 text-emerald-800' : p.count > 0 ? 'bg-sky-100 text-sky-800' : 'bg-slate-100 text-slate-500'}">
+                                ${p.count} محكم
+                            </span>
+                        </td>
+                        <td class="py-3 px-2.5 sm:px-3 text-center font-black text-base ${p.count > 0 ? 'text-isef-900' : 'text-slate-400'}">
+                            ${p.count > 0 ? p.avg.toFixed(2) : '-'}
+                        </td>
+                        <td class="py-3 px-2.5 sm:px-3 text-center no-print">
+                            <button type="button" onclick="openDetailsModal('${p.code}')" class="px-3 py-1.5 rounded-lg bg-isef-50 hover:bg-isef-100 text-isef-800 font-extrabold text-xs transition cursor-pointer">
+                                عرض التقييمات
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
         };
 
-        window.openProjectDetails = function(code) {
-            const p = getAggregatedResults().find(item => item.code === code);
-            if (!p) return;
+        window.openDetailsModal = function(code) {
+            const proj = state.projects.find(p => p.code === code);
+            if (!proj) return;
 
-            document.getElementById('modal-proj-code').textContent = p.code;
-            document.getElementById('modal-proj-title').textContent = p.title;
+            const evals = state.evaluations.filter(ev => ev.projectCode === code);
+            document.getElementById('modal-proj-code').textContent = proj.code;
+            document.getElementById('modal-proj-title').textContent = proj.title;
 
             const body = document.getElementById('modal-proj-body');
-            if (p.evals.length === 0) {
-                body.innerHTML = `<div class="p-6 text-center text-xs text-slate-500">لم يتم تسجيل أي تقييم لهذا المشروع حتى الآن.</div>`;
+            if (evals.length === 0) {
+                body.innerHTML = `<div class="p-6 text-center text-sm font-bold text-slate-500">لم يتم تسجيل أي تقييمات لهذا المشروع بعد.</div>`;
             } else {
-                body.innerHTML = `
-                    <div class="bg-isef-50 p-3.5 rounded-xl border border-isef-100 flex items-center justify-between">
-                        <div>
-                            <div class="text-xs text-slate-600">الطلاب: <strong>${p.students}</strong></div>
-                            <div class="text-xs text-slate-500 mt-0.5">${p.school} — ${p.administration}</div>
-                        </div>
-                        <div class="text-left">
-                            <span class="text-xs text-slate-500 block">المتوسط العام</span>
-                            <span class="text-xl font-black text-isef-900">${p.avg} / 100</span>
-                        </div>
-                    </div>
-                    <div class="space-y-3">
-                        ${p.evals.map(ev => `
-                            <div class="border border-slate-200 rounded-xl p-4 space-y-2 bg-white">
-                                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-                                    <div>
-                                        <span class="font-extrabold text-slate-900 text-sm">${ev.judgeName}</span>
-                                        <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-isef-50 text-isef-800 mr-1.5">${ev.rubricLabel || (ev.rubricType === 'ENG' ? 'تصميم هندسي' : 'بحث علمي')}</span>
-                                        <span class="text-[11px] text-slate-500 block mt-0.5">${ev.judgeSpecialty} • كود: ${ev.judgeCode || ev.judgePhone || ''}</span>
-                                    </div>
-                                    <div class="flex items-center gap-2">
-                                        <button type="button" onclick="printEvalById('${ev.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-isef-100 text-isef-900 text-xs font-extrabold flex items-center gap-1 cursor-pointer" title="طباعة استمارة هذا المحكم">
-                                            <i class="fas fa-print"></i>
-                                            <span>طباعة الاستمارة</span>
-                                        </button>
-                                        <span class="px-3 py-1 rounded-lg bg-emerald-100 text-emerald-900 font-black text-sm">${ev.totalScore} / 100</span>
-                                    </div>
-                                </div>
-                                <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-center text-[11px] pt-1">
-                                    <div class="bg-slate-50 p-1.5 rounded">سؤال البحث<br><strong>${ev.scores.c1}/10</strong></div>
-                                    <div class="bg-slate-50 p-1.5 rounded">التصميم<br><strong>${ev.scores.c2}/15</strong></div>
-                                    <div class="bg-slate-50 p-1.5 rounded">التنفيذ<br><strong>${ev.scores.c3}/20</strong></div>
-                                    <div class="bg-slate-50 p-1.5 rounded">الإبداع<br><strong>${ev.scores.c4}/20</strong></div>
-                                    <div class="bg-slate-50 p-1.5 rounded">لوحة العرض<br><strong>${ev.scores.c5}/10</strong></div>
-                                    <div class="bg-slate-50 p-1.5 rounded">المقابلة<br><strong>${ev.scores.c6 || 0}/25</strong></div>
-                                </div>
-                                ${ev.notes ? `<div class="text-xs text-slate-600 bg-amber-50/60 p-2.5 rounded-lg border border-amber-100"><strong>ملاحظات:</strong> ${ev.notes}</div>` : ''}
+                body.innerHTML = evals.map(ev => `
+                    <div class="border border-slate-200 rounded-2xl p-4 space-y-2.5 bg-slate-50">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <div class="font-extrabold text-slate-900 text-sm">${ev.judgeName} <span class="text-xs text-isef-700">(كود #${ev.judgeCode})</span></div>
+                                <div class="text-[11px] text-slate-500">${ev.judgeSpecialty} • ${ev.rubricLabel || ''}</div>
                             </div>
-                        `).join('')}
+                            <div class="flex items-center gap-2">
+                                <span class="px-3 py-1 rounded-xl bg-isef-900 text-white font-black text-sm">${ev.totalScore} / 100</span>
+                                <button type="button" onclick="printEvalById('${ev.id}')" class="px-3 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-isef-950 font-extrabold text-xs flex items-center gap-1 cursor-pointer">
+                                    <i class="fas fa-print"></i> طباعة الاستمارة
+                                </button>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 text-center text-[11px] pt-1">
+                            <div class="bg-white p-1.5 rounded-lg border border-slate-200"><span class="text-slate-500 block">المشكلة (10)</span><strong>${ev.scores.c1 || 0}</strong></div>
+                            <div class="bg-white p-1.5 rounded-lg border border-slate-200"><span class="text-slate-500 block">التصميم (15)</span><strong>${ev.scores.c2 || 0}</strong></div>
+                            <div class="bg-white p-1.5 rounded-lg border border-slate-200"><span class="text-slate-500 block">التنفيذ (20)</span><strong>${ev.scores.c3 || 0}</strong></div>
+                            <div class="bg-white p-1.5 rounded-lg border border-slate-200"><span class="text-slate-500 block">الإبداع (20)</span><strong>${ev.scores.c4 || 0}</strong></div>
+                            <div class="bg-white p-1.5 rounded-lg border border-slate-200"><span class="text-slate-500 block">اللوحة (10)</span><strong>${ev.scores.c5 || 0}</strong></div>
+                            <div class="bg-white p-1.5 rounded-lg border border-slate-200"><span class="text-slate-500 block">المقابلة (25)</span><strong>${ev.scores.c6 || 0}</strong></div>
+                        </div>
+                        ${ev.notes ? `<div class="text-xs text-slate-700 bg-white p-2.5 rounded-xl border border-slate-200"><strong>ملاحظات:</strong> ${ev.notes}</div>` : ''}
                     </div>
-                `;
+                `).join('');
             }
             document.getElementById('details-modal').classList.remove('hidden');
         };
@@ -1823,173 +1730,14 @@
             document.getElementById('details-modal').classList.add('hidden');
         };
 
-        window.exportToExcelCSV = function() {
-            const agg = getAggregatedResults().sort((a, b) => b.avg - a.avg || a.code.localeCompare(b.code));
-            const headers = ['المركز', 'كود المشروع', 'اسم المشروع', 'الفئة العلمية', 'أسماء الطلاب', 'المدرسة', 'الإدارة التعليمية', 'عدد المحكمين', 'المتوسط النهائي (100)', 'أسماء المحكمين'];
-            const rows = agg.map((p, idx) => [
-                idx + 1,
-                p.code,
-                p.title,
-                p.category,
-                p.students,
-                p.school,
-                p.administration,
-                p.count,
-                p.avg,
-                p.evals.map(e => `${e.judgeName} (${e.totalScore})`).join(' | ')
-            ]);
-            downloadCsvFile('نتائج_معرض_شرق_القاهرة_ISEF.csv', headers, rows);
-            showToast('تم تصدير ملف النتائج النهائية بصيغة Excel (CSV)', 'success');
-        };
-
-        window.exportDetailedCSV = function() {
-            const headers = ['كود المشروع', 'اسم المشروع', 'الفئة العلمية', 'الطلاب', 'المدرسة', 'الإدارة التعليمية', 'نوع الاستمارة', 'اسم المحكم', 'تخصص المحكم', 'كود المحكم', 'سؤال البحث (10)', 'التصميم والمنهجية (15)', 'التنفيذ (20)', 'الإبداع (20)', 'لوحة العرض (10)', 'المقابلة (25)', 'المجموع الكلي (100)', 'ملاحظات المحكم', 'توقيت التقييم'];
-            const rows = state.evaluations.map(ev => {
-                const proj = state.projects.find(p => p.code === ev.projectCode) || {};
-                return [
-                    ev.projectCode,
-                    ev.projectTitle,
-                    ev.projectCategory,
-                    ev.projectStudents || proj.students || '',
-                    ev.projectSchool || proj.school || '',
-                    ev.projectAdministration || proj.administration || '',
-                    ev.rubricLabel || (ev.rubricType === 'ENG' ? 'تصميم هندسي' : 'بحث علمي'),
-                    ev.judgeName,
-                    ev.judgeSpecialty,
-                    ev.judgeCode || ev.judgePhone || '',
-                    ev.scores.c1,
-                    ev.scores.c2,
-                    ev.scores.c3,
-                    ev.scores.c4,
-                    ev.scores.c5,
-                    ev.scores.c6 || 0,
-                    ev.totalScore,
-                    ev.notes || '',
-                    new Date(ev.timestamp).toLocaleString('ar-EG')
-                ];
-            });
-            downloadCsvFile('تفاصيل_تقييمات_المحكمين_ISEF.csv', headers, rows);
-            showToast('تم تصدير سجل تقييمات المحكمين التفصيلي', 'success');
-        };
-
-        function downloadCsvFile(filename, headers, rows) {
-            const escapeCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
-            const csvContent = '\uFEFF' + [headers.map(escapeCell).join(','), ...rows.map(r => r.map(escapeCell).join(','))].join('\n');
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-        }
-
-        window.exportDistributionToWord = function() {
-            const judgesList = Object.values(state.judgeCodes).sort((a, b) => Number(a.code) - Number(b.code));
-            const htmlContent = `
-                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40' dir='rtl' lang='ar'>
-                <head><meta charset='utf-8'><title>توزيع المحكمين والمشاريع - معرض قطاع شرق القاهرة ISEF</title>
-                <style>
-                    body { font-family: 'Arial', sans-serif; direction: rtl; text-align: right; }
-                    h1, h2 { color: #082f49; text-align: center; }
-                    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 12pt; }
-                    th { background-color: #082f49; color: #ffffff; padding: 8px; border: 1px solid #334155; }
-                    td { padding: 7px; border: 1px solid #94a3b8; }
-                    tr:nth-child(even) { background-color: #f8fafc; }
-                </style></head>
-                <body>
-                    <h1>كشف أكواد السادة المحكمين المعتمدين (30 محكماً)</h1>
-                    <h2>معرض قطاع شرق القاهرة للعلوم والهندسة (ISEF)</h2>
-                    <table>
-                        <thead><tr><th>الكود</th><th>اسم المحكم</th><th>التخصص / الوظيفة</th><th>المجال المخصص</th></tr></thead>
-                        <tbody>
-                            ${judgesList.map(j => `<tr><td style="text-align:center;font-weight:bold;">${j.code}</td><td><strong>${j.name}</strong></td><td>${j.role}</td><td>${j.category}</td></tr>`).join('')}
-                        </tbody>
-                    </table>
-                </body></html>
-            `;
-            const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword;charset=utf-8' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'كشف_المحكمين_معرض_شرق_القاهرة_ISEF.doc';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('تم تحميل ملف Word لكشف أكواد المحكمين بنجاح', 'success');
-        };
-
-        window.clearDemoDataOnly = function() {
-            const beforeCount = state.evaluations.length;
-            state.evaluations = state.evaluations.filter(ev => !ev.isDemo && !String(ev.judgeName || '').includes('تجريبي'));
-            const removedCount = beforeCount - state.evaluations.length;
-            saveEvaluations();
-            renderAdminDashboard();
-            showToast(removedCount > 0 ? `تم حذف ${removedCount} تقييمات تجريبية بنجاح` : 'لا توجد تقييمات تجريبية مسجلة حالياً', 'success');
-        };
-
-        window.resetAllEvaluations = function() {
-            state.evaluations = [];
-            saveEvaluations();
-            renderAdminDashboard();
-            showToast('تم مسح جميع التقييمات وتصفير النتائج', 'info');
-        };
-
-        function updateWebhookBadge() {
-            const badge = document.getElementById('webhook-badge');
-            if (!badge) return;
-            if (state.sheetWebhookUrl) {
-                badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-                badge.textContent = 'مربوط بنجاح';
-            } else {
-                badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700';
-                badge.textContent = 'غير مربوط';
-            }
-        }
-
-        function setupQrModalData() {
-            const currentUrl = window.location.href.split('#')[0];
-            const shareInput = document.getElementById('share-url-input');
-            if (shareInput) shareInput.value = currentUrl;
-            const qrApi = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(currentUrl)}`;
-            const qrImg = document.getElementById('qr-image');
-            if (qrImg) {
-                qrImg.crossOrigin = 'anonymous';
-                qrImg.src = qrApi;
-            }
-            const webhookInput = document.getElementById('webhook-url-input');
-            if (webhookInput) webhookInput.value = state.sheetWebhookUrl;
-            updateWebhookBadge();
-        }
-
+        // ==================== QR & GOOGLE SHEETS MODAL ====================
         window.openQrModal = function() {
-            setupQrModalData();
-            document.getElementById('qr-modal').classList.remove('hidden');
-        };
-
-        window.downloadQrImageFile = async function() {
             const currentUrl = window.location.href.split('#')[0];
-            const qrApi = `https://api.qrserver.com/v1/create-qr-code/?size=500x500&margin=15&data=${encodeURIComponent(currentUrl)}`;
-            showToast('جاري تجهيز وتحميل صورة الـ QR Code...', 'info');
-            try {
-                const response = await fetch(qrApi);
-                const blob = await response.blob();
-                const blobUrl = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = blobUrl;
-                a.download = 'ISEF_East_Cairo_QR.png';
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                URL.revokeObjectURL(blobUrl);
-                showToast('تم تحميل صورة الـ QR Code بنجاح!', 'success');
-            } catch (err) {
-                window.open(qrApi, '_blank');
-                showToast('تم فتح الصورة — اضغط عليها مطولاً واختر حفظ الصورة', 'info');
-            }
+            document.getElementById('share-url-input').value = currentUrl;
+            document.getElementById('qr-image').src = `https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=${encodeURIComponent(currentUrl)}`;
+            document.getElementById('webhook-url-input').value = state.sheetWebhookUrl || '';
+            updateWebhookBadge();
+            document.getElementById('qr-modal').classList.remove('hidden');
         };
 
         window.closeQrModal = function() {
@@ -1999,10 +1747,41 @@
         window.copyShareUrl = function() {
             const input = document.getElementById('share-url-input');
             input.select();
-            input.setSelectionRange(0, 99999);
-            document.execCommand('copy');
-            showToast('تم نسخ رابط دخول المحكمين', 'success');
+            navigator.clipboard?.writeText(input.value);
+            showToast('تم نسخ رابط دخول المحكمين بنجاح!', 'success');
         };
+
+        window.downloadQrImageFile = async function() {
+            const qrImg = document.getElementById('qr-image');
+            if (!qrImg || !qrImg.src) return;
+            try {
+                const response = await fetch(qrImg.src);
+                const blob = await response.blob();
+                const blobUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = 'ISEF_East_Cairo_QR.png';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(blobUrl);
+                showToast('تم تحميل صورة الـ QR Code بنجاح!', 'success');
+            } catch (e) {
+                window.open(qrImg.src, '_blank');
+            }
+        };
+
+        function updateWebhookBadge() {
+            const badge = document.getElementById('webhook-badge');
+            if (!badge) return;
+            if (state.sheetWebhookUrl) {
+                badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+                badge.textContent = 'مربوط ونشط';
+            } else {
+                badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700';
+                badge.textContent = 'غير مربوط';
+            }
+        }
 
         window.saveWebhookUrl = function() {
             const url = document.getElementById('webhook-url-input').value.trim();
@@ -2011,7 +1790,7 @@
                 return;
             }
             state.sheetWebhookUrl = url;
-            localStorage.setItem(STORAGE_KEY_WEBHOOK, url);
+            safeStorage.setItem(STORAGE_KEY_WEBHOOK, url);
             updateWebhookBadge();
             if (state.activeJudge) renderJudgeWorkspace();
             showToast('تم حفظ رابط شيت Google Sheets بنجاح', 'success');
@@ -2019,7 +1798,7 @@
 
         window.clearWebhookUrl = function() {
             state.sheetWebhookUrl = '';
-            localStorage.removeItem(STORAGE_KEY_WEBHOOK);
+            safeStorage.removeItem(STORAGE_KEY_WEBHOOK);
             document.getElementById('webhook-url-input').value = '';
             updateWebhookBadge();
             if (state.activeJudge) renderJudgeWorkspace();
@@ -2028,14 +1807,14 @@
 
         window.syncAllPendingToSheet = async function() {
             if (!state.sheetWebhookUrl) {
-                showToast('يرجى إدخال وحفظ رابط Google Sheets أولاً', 'error');
+                showToast('يرجى حفظ رابط الشيت أولاً', 'error');
                 return;
             }
             if (state.evaluations.length === 0) {
-                showToast('لا توجد تقييمات محفوظة لمزامنتها حالياً', 'info');
+                showToast('لا توجد تقييمات مسجلة لمزامنتها حالياً', 'info');
                 return;
             }
-            showToast(`جاري إرسال ${state.evaluations.length} تقييم إلى شيت Google...`, 'info');
+            showToast('جاري إرسال جميع التقييمات إلى Google Sheets...', 'info');
             for (const ev of state.evaluations) {
                 try {
                     await fetch(state.sheetWebhookUrl, {
@@ -2046,7 +1825,109 @@
                     });
                 } catch (e) {}
             }
-            showToast('اكتملت مزامنة جميع التقييمات مع الشيت!', 'success');
+            showToast(`تمت مزامنة ${state.evaluations.length} تقييم بنجاح!`, 'success');
+        };
+
+        // ==================== EXPORT & IMPORT FUNCTIONS ====================
+        function downloadCsvContent(filename, csvRows) {
+            const csvString = '\uFEFF' + csvRows.join('\n');
+            const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        }
+
+        window.exportToExcelCSV = function() {
+            const aggs = getProjectAggregates().sort((a, b) => b.avg - a.avg);
+            const rows = [
+                ['المركز', 'كود المشروع', 'اسم المشروع', 'الفئة العلمية', 'الطلاب', 'المدرسة', 'الإدارة التعليمية', 'عدد المحكمين', 'المتوسط النهائي (100)'].join(',')
+            ];
+            aggs.forEach((p, idx) => {
+                rows.push([
+                    idx + 1,
+                    `"${p.code}"`,
+                    `"${p.title.replace(/"/g, '""')}"`,
+                    `"${p.category.replace(/"/g, '""')}"`,
+                    `"${p.students.replace(/"/g, '""')}"`,
+                    `"${p.school.replace(/"/g, '""')}"`,
+                    `"${p.admin.replace(/"/g, '""')}"`,
+                    p.count,
+                    p.count > 0 ? p.avg.toFixed(2) : '0'
+                ].join(','));
+            });
+            downloadCsvContent('نتائج_معرض_شرق_القاهرة_ISEF.csv', rows);
+            showToast('تم تصدير ملف النتائج النهائية (Excel)', 'success');
+        };
+
+        window.exportDetailedCSV = function() {
+            const rows = [
+                ['وقت التقييم', 'كود المشروع', 'اسم المشروع', 'نوع الاستمارة', 'كود المحكم', 'اسم المحكم', 'التخصص', 'سؤال البحث (10)', 'التصميم (15)', 'التنفيذ (20)', 'الإبداع (20)', 'اللوحة (10)', 'المقابلة (25)', 'المجموع (100)', 'ملاحظات'].join(',')
+            ];
+            state.evaluations.forEach(ev => {
+                rows.push([
+                    `"${new Date(ev.timestamp).toLocaleString('ar-EG')}"`,
+                    `"${ev.projectCode}"`,
+                    `"${(ev.projectTitle || '').replace(/"/g, '""')}"`,
+                    `"${ev.rubricLabel || ''}"`,
+                    `"${ev.judgeCode}"`,
+                    `"${(ev.judgeName || '').replace(/"/g, '""')}"`,
+                    `"${(ev.judgeSpecialty || '').replace(/"/g, '""')}"`,
+                    ev.scores.c1 || 0,
+                    ev.scores.c2 || 0,
+                    ev.scores.c3 || 0,
+                    ev.scores.c4 || 0,
+                    ev.scores.c5 || 0,
+                    ev.scores.c6 || 0,
+                    ev.totalScore || 0,
+                    `"${(ev.notes || '').replace(/"/g, '""')}"`
+                ].join(','));
+            });
+            downloadCsvContent('سجل_المحكمين_التفصيلي_ISEF.csv', rows);
+            showToast('تم تصدير السجل التفصيلي للمحكمين', 'success');
+        };
+
+        window.exportDistributionToWord = function() {
+            const judges = Object.values(state.judgeCodes).sort((a, b) => a.code.localeCompare(b.code));
+            const rowsHtml = judges.map(j => `
+                <tr>
+                    <td style="border:1px solid #333;padding:6px;text-align:center;font-weight:bold;">${j.code}</td>
+                    <td style="border:1px solid #333;padding:6px;font-weight:bold;">${j.name}</td>
+                    <td style="border:1px solid #333;padding:6px;">${j.role}</td>
+                    <td style="border:1px solid #333;padding:6px;text-align:center;">${j.category}</td>
+                </tr>
+            `).join('');
+
+            const docHtml = `
+                <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' dir='rtl' lang='ar'>
+                <head><meta charset='utf-8'><title>كشف المحكمين</title></head>
+                <body style="font-family:Arial,sans-serif;direction:rtl;text-align:right;">
+                    <h2 style="text-align:center;color:#082f49;">كشف السادة المحكمين المعتمدين — معرض قطاع شرق القاهرة (ISEF)</h2>
+                    <table style="width:100%;border-collapse:collapse;font-size:11pt;">
+                        <tr style="background:#082f49;color:#fff;">
+                            <th style="border:1px solid #333;padding:8px;">الكود</th>
+                            <th style="border:1px solid #333;padding:8px;">اسم المحكم</th>
+                            <th style="border:1px solid #333;padding:8px;">التخصص / الوظيفة</th>
+                            <th style="border:1px solid #333;padding:8px;">المجال</th>
+                        </tr>
+                        ${rowsHtml}
+                    </table>
+                </body></html>
+            `;
+            const blob = new Blob(['\uFEFF', docHtml], { type: 'application/msword' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'كشف_المحكمين_ISEF_شرق_القاهرة.doc';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('تم تصدير كشف المحكمين بصيغة Word (.doc)', 'success');
         };
 
         window.openImportModal = function() {
@@ -2062,29 +1943,24 @@
             if (!file) return;
             const reader = new FileReader();
             reader.onload = function(evt) {
-                const text = evt.target.result;
-                const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
-                if (lines.length < 2) {
-                    showToast('الملف فارغ أو غير صالح', 'error');
-                    return;
-                }
+                const lines = evt.target.result.split(/\r?\n/).filter(l => l.trim());
                 const parsed = [];
                 for (let i = 1; i < lines.length; i++) {
                     const cols = lines[i].split(',').map(c => c.replace(/^"|"$/g, '').trim());
-                    if (cols[0] && cols[1]) {
+                    if (cols.length >= 3 && cols[0]) {
                         parsed.push({
                             code: cols[0],
-                            title: cols[1],
-                            category: cols[2] || 'عام',
-                            students: cols[3] || 'غير محدد',
-                            school: cols[4] || 'غير محدد',
-                            administration: cols[5] || 'قطاع شرق القاهرة'
+                            title: cols[1] || '',
+                            category: cols[2] || '',
+                            students: cols[3] || '',
+                            school: cols[4] || '',
+                            admin: cols[5] || ''
                         });
                     }
                 }
                 if (parsed.length > 0) {
                     state.projects = parsed;
-                    localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(state.projects));
+                    safeStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(state.projects));
                     populateCategoryDropdowns();
                     updateGlobalCounters();
                     renderAdminDashboard();
@@ -2097,7 +1973,7 @@
 
         window.restoreDefault75Projects = function() {
             state.projects = [...DEFAULT_PROJECTS];
-            localStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(state.projects));
+            safeStorage.setItem(STORAGE_KEY_PROJECTS, JSON.stringify(state.projects));
             populateCategoryDropdowns();
             updateGlobalCounters();
             renderAdminDashboard();
@@ -2105,6 +1981,22 @@
             showToast('تمت استعادة قائمة الـ 75 مشروعاً الأصلية', 'success');
         };
 
+        window.clearDemoDataOnly = function() {
+            state.evaluations = state.evaluations.filter(ev => !String(ev.judgeName || '').includes('تجريبي'));
+            saveEvaluations();
+            renderAdminDashboard();
+            showToast('تم حذف البيانات التجريبية', 'info');
+        };
+
+        window.resetAllEvaluations = function() {
+            state.evaluations = [];
+            saveEvaluations();
+            renderAdminDashboard();
+            if (state.activeJudge) renderJudgeProjectList();
+            showToast('تم تصفير جميع التقييمات المسجلة بنجاح', 'info');
+        };
+
+        // ==================== JUDGE CODES & DEVICE LOCK MODAL ====================
         window.openJudgeCodesModal = function() {
             renderJudgeCodesTable();
             document.getElementById('judge-codes-modal').classList.remove('hidden');
@@ -2116,38 +2008,60 @@
 
         function renderJudgeCodesTable() {
             const tbody = document.getElementById('judge-codes-tbody');
-            if (!tbody) return;
-            const list = Object.values(state.judgeCodes).sort((a, b) => Number(a.code) - Number(b.code));
-            tbody.innerHTML = list.map(j => `
+            const judges = Object.values(state.judgeCodes).sort((a, b) => a.code.localeCompare(b.code));
+            tbody.innerHTML = judges.map(j => `
                 <tr class="hover:bg-slate-50">
-                    <td class="px-3 py-2 font-black text-isef-800 text-center">${j.code}</td>
-                    <td class="px-3 py-2 font-bold text-slate-900">${j.name}</td>
-                    <td class="px-3 py-2 text-slate-600">${j.role}</td>
-                    <td class="px-3 py-2 font-bold text-emerald-700">${j.category}</td>
-                    <td class="px-3 py-2 text-center">
-                        <div class="flex items-center justify-center gap-2">
-                            <button type="button" onclick="releaseSingleJudgeLock('${j.code}')" class="text-amber-600 hover:text-amber-800 text-xs font-bold px-2 py-1 rounded bg-amber-50 hover:bg-amber-100 cursor-pointer" title="فك قفل الجهاز لهذا المحكم">
-                                <i class="fas fa-unlock"></i> فك القفل
-                            </button>
-                            <button type="button" onclick="deleteJudgeCodeEntry('${j.code}')" class="text-rose-500 hover:text-rose-700 text-xs font-bold px-2 py-1 rounded hover:bg-rose-50 cursor-pointer" title="حذف الكود">
-                                <i class="fas fa-trash-can"></i>
-                            </button>
-                        </div>
+                    <td class="py-2 px-3 text-center font-black text-isef-800">${j.code}</td>
+                    <td class="py-2 px-3 font-bold text-slate-900">${j.name}</td>
+                    <td class="py-2 px-3 text-slate-600">${j.role}</td>
+                    <td class="py-2 px-3 font-bold text-isef-700">${j.category}</td>
+                    <td class="py-2 px-3 text-center space-x-1 space-x-reverse whitespace-nowrap">
+                        <button type="button" onclick="releaseSingleJudgeLock('${j.code}')" class="px-2 py-1 rounded bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-[11px] cursor-pointer" title="فك قفل الجهاز">
+                            <i class="fas fa-unlock"></i> فك القفل
+                        </button>
+                        <button type="button" onclick="deleteJudgeCodeEntry('${j.code}')" class="px-2 py-1 rounded bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold text-[11px] cursor-pointer" title="حذف">
+                            <i class="fas fa-trash"></i>
+                        </button>
                     </td>
                 </tr>
             `).join('');
         }
+
+        window.releaseSingleJudgeLock = async function(code) {
+            const localLocks = JSON.parse(safeStorage.getItem(LOCAL_LOCKS_KEY) || '{}');
+            delete localLocks[code];
+            safeStorage.setItem(LOCAL_LOCKS_KEY, JSON.stringify(localLocks));
+            if (state.sheetWebhookUrl) {
+                try {
+                    await fetch(`${state.sheetWebhookUrl}?action=release_session&judgeCode=${encodeURIComponent(code)}`, { method: 'GET' });
+                } catch (e) {}
+            }
+            showToast(`تم فك قفل الجهاز لكود المحكم (${code}) بنجاح`, 'success');
+        };
+
+        window.releaseAllJudgeDeviceLocks = async function() {
+            safeStorage.removeItem(LOCAL_LOCKS_KEY);
+            if (state.sheetWebhookUrl) {
+                const codes = Object.keys(state.judgeCodes);
+                for (const c of codes) {
+                    try {
+                        await fetch(`${state.sheetWebhookUrl}?action=release_session&judgeCode=${encodeURIComponent(c)}`, { method: 'GET' });
+                    } catch (e) {}
+                }
+            }
+            showToast('تم فك قفل جميع الأجهزة بنجاح', 'success');
+        };
 
         window.addOrUpdateJudgeCode = function(e) {
             e.preventDefault();
             const code = document.getElementById('new-j-code').value.trim();
             const name = document.getElementById('new-j-name').value.trim();
             const role = document.getElementById('new-j-role').value.trim();
-            const category = document.getElementById('new-j-cat').value.trim();
+            const category = document.getElementById('new-j-cat').value.trim().toUpperCase();
             if (!code || !name) return;
 
             state.judgeCodes[code] = { code, name, role, category };
-            localStorage.setItem(STORAGE_KEY_JUDGE_CODES, JSON.stringify(state.judgeCodes));
+            safeStorage.setItem(STORAGE_KEY_JUDGE_CODES, JSON.stringify(state.judgeCodes));
             renderJudgeCodesTable();
             e.target.reset();
             showToast(`تم حفظ كود المحكم (${code}) بنجاح`, 'success');
@@ -2155,17 +2069,39 @@
 
         window.deleteJudgeCodeEntry = function(code) {
             delete state.judgeCodes[code];
-            localStorage.setItem(STORAGE_KEY_JUDGE_CODES, JSON.stringify(state.judgeCodes));
+            safeStorage.setItem(STORAGE_KEY_JUDGE_CODES, JSON.stringify(state.judgeCodes));
             renderJudgeCodesTable();
             showToast(`تم حذف الكود (${code})`, 'info');
         };
 
         window.resetJudgeCodesToDefault = function() {
             state.judgeCodes = { ...DEFAULT_JUDGE_CODES };
-            localStorage.setItem(STORAGE_KEY_JUDGE_CODES, JSON.stringify(state.judgeCodes));
+            safeStorage.setItem(STORAGE_KEY_JUDGE_CODES, JSON.stringify(state.judgeCodes));
             renderJudgeCodesTable();
             showToast('تمت استعادة قائمة الـ 30 محكماً المعتمدة (101 - 130)', 'success');
         };
+
+        function populateCategoryDropdowns() {
+            const cats = [...new Set(state.projects.map(p => p.category))].sort();
+            const jFilter = document.getElementById('judge-category-filter');
+            const aFilter = document.getElementById('admin-category-filter');
+
+            const optionsHtml = `<option value="ALL">جميع الفئات العلمية (ISEF)</option>` +
+                cats.map(c => `<option value="${c}">${c}</option>`).join('');
+
+            if (jFilter) jFilter.innerHTML = optionsHtml;
+            if (aFilter) aFilter.innerHTML = optionsHtml;
+        }
+
+        function initApp() {
+            loadState();
+            applyCustomLogo();
+            populateCategoryDropdowns();
+            updateGlobalCounters();
+            renderJudgeWorkspace();
+        }
+
+        initApp();
     </script>
 </body>
 </html>
