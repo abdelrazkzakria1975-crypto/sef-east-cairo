@@ -454,9 +454,9 @@
                             </button>
                         </div>
                         <div class="flex flex-wrap gap-2 pt-1">
-                            <a id="download-qr-btn" href="#" download="ISEF_East_Cairo_QR.png" class="px-3.5 py-2 bg-gold-500 hover:bg-gold-400 text-isef-900 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5">
+                            <button type="button" onclick="downloadQrImageFile()" id="download-qr-btn" class="px-3.5 py-2 bg-gold-500 hover:bg-gold-400 text-isef-900 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer shadow-xs">
                                 <i class="fas fa-download"></i> تحميل صورة الـ QR للطباعة
-                            </a>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -1711,27 +1711,34 @@
         function setupQrModalData() {
             const currentUrl = window.location.href.split('#')[0];
             document.getElementById('share-url-input').value = currentUrl;
-            const qrApi = `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(currentUrl)}`;
-            document.getElementById('qr-image').src = qrApi;
-            document.getElementById('download-qr-btn').href = qrApi;
+            const qrApi = `https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${encodeURIComponent(currentUrl)}`;
+            const qrImg = document.getElementById('qr-image');
+            qrImg.crossOrigin = 'anonymous';
+            qrImg.src = qrApi;
             document.getElementById('webhook-url-input').value = state.sheetWebhookUrl;
             updateWebhookBadge();
         }
 
-        function updateWebhookBadge() {
-            const badge = document.getElementById('webhook-badge');
-            if (state.sheetWebhookUrl) {
-                badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-200 text-emerald-900';
-                badge.textContent = 'مربوط ومفعّل';
-            } else {
-                badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700';
-                badge.textContent = 'غير مربوط';
+        window.downloadQrImageFile = async function() {
+            const currentUrl = window.location.href.split('#')[0];
+            const qrApi = `https://api.qrserver.com/v1/create-qr-code/?size=500x500&margin=15&data=${encodeURIComponent(currentUrl)}`;
+            showToast('جاري تجهيز وتحميل صورة الـ QR Code...', 'info');
+            try {
+                const response = await fetch(qrApi);
+                const blob = await response.blob();
+                const blobUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = 'ISEF_East_Cairo_QR.png';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(blobUrl);
+                showToast('تم تحميل صورة الـ QR Code بنجاح!', 'success');
+            } catch (err) {
+                window.open(qrApi, '_blank');
+                showToast('تم فتح الصورة — اضغط عليها مطولاً واختر حفظ الصورة', 'info');
             }
-        }
-
-        window.openQrModal = function() {
-            setupQrModalData();
-            document.getElementById('qr-modal').classList.remove('hidden');
         };
 
         window.closeQrModal = function() {
