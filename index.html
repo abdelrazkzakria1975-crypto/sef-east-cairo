@@ -350,116 +350,14 @@
                                     </div>
 
                                     <div class="w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                                        <button type="button" id="btn-print-judge-rubric" onclick="printCurrentJudgeRubric()" class="hidden py-3.5 px-4 bg-white hover:bg-slate-50 border-2 border-isef-700 text-isef-900 font-extrabold rounded-xl transition flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer">
-                                            <i class="fas fa-print text-isef-700"></i>
-                                            <span>طباعة الاستمارة</span>
-                                        </button>
-
-                                        <button type="submit" id="btn-submit-eval" class="w-full sm:w-auto px-6 py-4 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold rounded-xl shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer">
-                                            <i class="fas fa-check-circle text-lg"></i>
-                                            <span>اعتماد وحفظ التقييم</span>
-                                        </button>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== VIEW 2: ADMIN & RESULTS DASHBOARD ==================== -->
-        <section id="view-admin" class="hidden space-y-4 sm:space-y-6">
-            <!-- Admin Lock Screen -->
-            <div id="admin-lock-screen" class="max-w-md mx-auto bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden mt-2 sm:mt-4">
-                <div class="bg-slate-900 text-white px-5 py-4 sm:px-6 sm:py-5 flex items-center gap-3.5">
-                    <div class="w-11 h-11 rounded-xl bg-gold-500 text-slate-900 flex items-center justify-center text-lg shadow shrink-0">
-                        <i class="fas fa-lock"></i>
-                    </div>
-                    <div>
-                        <h2 class="text-base font-extrabold">دخول لجنة النتائج والإدارة</h2>
-                        <p class="text-xs text-slate-300">يرجى إدخال الرقم السري للإدارة لعرض النتائج</p>
-                    </div>
-                </div>
-                <form onsubmit="unlockAdminDashboard(event)" class="p-5 sm:p-6 space-y-4">
-                    <div>
-                        <label class="block text-xs font-extrabold text-slate-700 mb-1.5">الرقم السري للإدارة</label>
-                        <input type="password" id="admin-pin-input" required placeholder="••••" inputmode="numeric"
-                            class="w-full px-4 py-3.5 bg-slate-50 border border-slate-300 rounded-xl text-center text-lg tracking-widest font-extrabold focus:bg-white focus:ring-2 focus:ring-isef-500 outline-none">
-                    </div>
-                    <button type="submit" class="w-full py-3.5 px-4 bg-isef-800 hover:bg-isef-900 text-white font-extrabold rounded-xl shadow transition cursor-pointer text-sm sm:text-base">
-                        فتح لوحة النتائج والبيانات
-                    </button>
-                </form>
-            </div>
-
-            <!-- Unlocked Admin Content -->
-            <div id="admin-dashboard-content" class="hidden space-y-4 sm:space-y-6">
-                <!-- KPI Cards -->
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 no-print">
-                    <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
-                        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-isef-100 text-isef-700 flex items-center justify-center text-lg sm:text-xl shrink-0">
-                            <i class="fas fa-diagram-project"></i>
-                        </div>
-                        <div>
-                            <div class="text-[11px] sm:text-xs font-bold text-slate-500">إجمالي المشاريع</div>
-                            <div id="kpi-total-projects" class="text-xl sm:text-2xl font-black text-slate-900">75</div>
-                        </div>
-                    </div>
-
-                    <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
-                        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg sm:text-xl shrink-0">
-                            <i class="fas fa-check-double"></i>
-                        </div>
-                        <div>
-                            <div class="text-[11px] sm:text-xs font-bold text-slate-500">مشاريع تم تحكيمها</div>
-                            <div id="kpi-evaluated-projects" class="text-xl sm:text-2xl font-black text-emerald-700">0</div>
-                        </div>
-                    </div>
-
-                    <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
-                        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg sm:text-xl shrink-0">
-                            <i class="fas fa-clipboard-list"></i>
-                        </div>
-                        <div>
-                            <div class="text-[11px] sm:text-xs font-bold text-slate-500">إجمالي الاستمارات</div>
-                            <div id="kpi-total-submissions" class="text-xl sm:text-2xl font-black text-amber-700">0</div>
-                        </div>
-                    </div>
-
-                    <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
-                        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-lg sm:text-xl shrink-0">
-                            <i class="fas fa-user-tie"></i>
-                        </div>
-                        <div>
-                            <div class="text-[11px] sm:text-xs font-bold text-slate-500">المحكمون المشاركون</div>
-                            <div id="kpi-unique-judges" class="text-xl sm:text-2xl font-black text-purple-700">0</div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Action Toolbar -->
-                <div class="bg-white p-3.5 sm:p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3 no-print">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="openJudgeCodesModal()" class="px-3 py-2.5 rounded-xl bg-isef-800 hover:bg-isef-900 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition cursor-pointer">
-                            <i class="fas fa-id-card-clip text-gold-400"></i>
-                            <span>أكواد المحكمين وفك قفل الأجهزة</span>
+                        <button type="button" id="btn-print-judge-rubric" onclick="printCurrentJudgeRubric()" class="py-3.5 px-4 bg-white hover:bg-slate-50 border-2 border-isef-700 text-isef-900 font-extrabold rounded-xl transition flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer">
+                            <i class="fas fa-print text-isef-700"></i>
+                            <span>طباعة الاستمارة</span>
                         </button>
-                        <button onclick="exportDistributionToWord()" class="px-3 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition cursor-pointer">
-                            <i class="fas fa-file-word"></i>
-                            <span>تصدير التوزيع (Word)</span>
-                        </button>
-                        <button onclick="exportToExcelCSV()" class="px-3 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition cursor-pointer">
-                            <i class="fas fa-file-excel"></i>
-                            <span>تصدير النتائج (Excel)</span>
-                        </button>
-                        <button onclick="exportDetailedCSV()" class="px-3 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition cursor-pointer">
-                            <i class="fas fa-table-list"></i>
-                            <span>تفاصيل المحكمين (CSV)</span>
-                        </button>
-                        <button onclick="window.print()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm transition cursor-pointer">
-                            <i class="fas fa-print"></i>
-                            <span>طباعة الكشف</span>
+
+                        <button type="submit" id="btn-submit-eval" class="w-full sm:w-auto px-6 py-4 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold rounded-xl shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer">
+                            <i class="fas fa-check-circle text-lg"></i>
+                            <span>اعتماد وحفظ التقييم</span>
                         </button>
                     </div>
 
@@ -1059,29 +957,6 @@
             showToast('تمت استعادة الشعار الافتراضي', 'info');
         };
 
-        window.addEventListener('DOMContentLoaded', () => {
-            loadState();
-            populateCategoryDropdowns();
-            updateGlobalCounters();
-            renderJudgeWorkspace();
-            setupQrModalData();
-        });
-
-        function loadState() {
-            const savedProjects = localStorage.getItem(STORAGE_KEY_PROJECTS);
-            state.projects = savedProjects ? JSON.parse(savedProjects) : [...DEFAULT_PROJECTS];
-
-            const savedJudgeCodes = localStorage.getItem(STORAGE_KEY_JUDGE_CODES);
-            state.judgeCodes = savedJudgeCodes ? JSON.parse(savedJudgeCodes) : { ...DEFAULT_JUDGE_CODES };
-
-            const savedEvals = localStorage.getItem(STORAGE_KEY_EVALS);
-            state.evaluations = savedEvals ? JSON.parse(savedEvals) : [];
-
-            state.sheetWebhookUrl = localStorage.getItem(STORAGE_KEY_WEBHOOK) || DEFAULT_WEBHOOK_URL;
-            const savedJudge = localStorage.getItem(JUDGE_SESSION_KEY);
-            if (savedJudge) state.activeJudge = JSON.parse(savedJudge);
-        }
-
         function saveEvaluations() {
             localStorage.setItem(STORAGE_KEY_EVALS, JSON.stringify(state.evaluations));
             updateGlobalCounters();
@@ -1455,11 +1330,9 @@
 
             const existingEval = getJudgeEvalForProject(code);
             const badge = document.getElementById('rubric-already-evaluated-badge');
-            const printBtn = document.getElementById('btn-print-judge-rubric');
 
             if (existingEval) {
                 badge.classList.remove('hidden');
-                if (printBtn) printBtn.classList.remove('hidden');
                 state.currentRubricType = existingEval.rubricType || detectDefaultRubricType(code);
                 state.currentScores = {
                     c1: existingEval.scores.c1 || 0,
@@ -1472,7 +1345,6 @@
                 document.getElementById('rubric-notes').value = existingEval.notes || '';
             } else {
                 badge.classList.add('hidden');
-                if (printBtn) printBtn.classList.add('hidden');
                 state.currentRubricType = detectDefaultRubricType(code);
                 state.currentScores = { c1: 0, c2: 0, c3: 0, c4: 0, c5: 0, c6: 0 };
                 document.getElementById('rubric-notes').value = '';
@@ -1634,220 +1506,30 @@
         window.printCurrentJudgeRubric = function() {
             if (!state.activeJudge || !state.selectedProjectCode) return;
             const existingEval = getJudgeEvalForProject(state.selectedProjectCode);
-            if (!existingEval) {
-                showToast('يرجى اعتماد وحفظ التقييم أولاً قبل طباعة الاستمارة', 'error');
+            if (existingEval) {
+                openSingleRubricPrintModal(existingEval);
                 return;
             }
-            openSingleRubricPrintModal(existingEval);
-        };
-
-        window.printEvalById = function(evalId) {
-            const ev = state.evaluations.find(item => item.id === evalId);
-            if (!ev) return;
-            openSingleRubricPrintModal(ev);
-        };
-
-        window.openSingleRubricPrintModal = function(ev) {
-            const proj = state.projects.find(p => p.code === ev.projectCode) || {};
-            const rType = ev.rubricType || detectDefaultRubricType(ev.projectCode);
-            const rubricObj = RUBRICS[rType] || RUBRICS.SCI;
-            const scores = ev.scores || {};
-            const evalDate = ev.timestamp ? new Date(ev.timestamp).toLocaleString('ar-EG') : new Date().toLocaleString('ar-EG');
-
-            const rowsHtml = rubricObj.criteria.map(crit => {
-                const s = scores[crit.id] !== undefined ? scores[crit.id] : 0;
-                return `
-                    <tr>
-                        <td style="border:1px solid #334155; padding:7px 9px; text-align:right; vertical-align:top;">
-                            <div style="font-weight:800; font-size:12px; color:#0f172a;">${crit.name} (${crit.max})</div>
-                            <div style="font-size:10.5px; color:#334155; margin-top:3px; line-height:1.45;">${crit.desc}</div>
-                        </td>
-                        <td style="border:1px solid #334155; padding:6px; text-align:center; font-size:11px; white-space:nowrap;">${crit.levels.weak}</td>
-                        <td style="border:1px solid #334155; padding:6px; text-align:center; font-size:11px; white-space:nowrap;">${crit.levels.avg}</td>
-                        <td style="border:1px solid #334155; padding:6px; text-align:center; font-size:11px; white-space:nowrap;">${crit.levels.good}</td>
-                        <td style="border:1px solid #334155; padding:6px; text-align:center; font-size:11px; white-space:nowrap;">${crit.levels.exc}</td>
-                        <td style="border:1px solid #334155; padding:6px; text-align:center; font-weight:900; font-size:14px; background:#f1f5f9; color:#082f49;">${s}</td>
-                    </tr>
-                `;
-            }).join('');
-
-            const printBody = document.getElementById('single-rubric-print-body');
-            printBody.innerHTML = `
-                <div dir="rtl" style="font-family:'Cairo', sans-serif; color:#0f172a;">
-                    <div style="text-align:center; border-bottom:2px solid #082f49; padding-bottom:10px; margin-bottom:14px;">
-                        ${state.customLogo ? `<img src="${state.customLogo}" style="height:62px; margin:0 auto 6px auto; display:block; object-fit:contain;">` : ''}
-                        <h2 style="font-size:19px; font-weight:900; color:#082f49; margin:0;">معرض القاهرة للعلوم والهندسة (ISEF) — قطاع شرق القاهرة</h2>
-                        <div style="display:inline-block; margin-top:6px; padding:3px 14px; background:#e0f2fe; color:#082f49; border:1px solid #0284c7; border-radius:6px; font-weight:800; font-size:13px;">
-                            استمارة تحكيم رسمية: ${rubricObj.label}
-                        </div>
-                    </div>
-
-                    <table style="width:100%; border-collapse:collapse; margin-bottom:14px; font-size:12px;">
-                        <tr>
-                            <td style="border:1px solid #cbd5e1; padding:6px 10px; background:#f8fafc; width:20%; font-weight:800;">كود المشروع:</td>
-                            <td style="border:1px solid #cbd5e1; padding:6px 10px; width:30%; font-weight:900; color:#0369a1; font-size:14px;">${ev.projectCode}</td>
-                            <td style="border:1px solid #cbd5e1; padding:6px 10px; background:#f8fafc; width:20%; font-weight:800;">الفئة العلمية:</td>
-                            <td style="border:1px solid #cbd5e1; padding:6px 10px; width:30%; font-weight:700;">${ev.projectCategory || proj.category || ''}</td>
-                        </tr>
-                        <tr>
-                            <td style="border:1px solid #cbd5e1; padding:6px 10px; background:#f8fafc; font-weight:800;">اسم المشروع:</td>
-                            <td colspan="3" style="border:1px solid #cbd5e1; padding:6px 10px; font-weight:800;">${ev.projectTitle || proj.title || ''}</td>
-                        </tr>
-                        <tr>
-                            <td style="border:1px solid #cbd5e1; padding:6px 10px; background:#f8fafc; font-weight:800;">أسماء الطلاب:</td>
-                            <td style="border:1px solid #cbd5e1; padding:6px 10px; font-weight:700;">${ev.projectStudents || proj.students || ''}</td>
-                            <td style="border:1px solid #cbd5e1; padding:6px 10px; background:#f8fafc; font-weight:800;">المدرسة / الإدارة:</td>
-                            <td style="border:1px solid #cbd5e1; padding:6px 10px;">${ev.projectSchool || proj.school || ''} — ${ev.projectAdministration || proj.administration || ''}</td>
-                        </tr>
-                    </table>
-
-                    <table style="width:100%; border-collapse:collapse; margin-bottom:14px;">
-                        <thead>
-                            <tr style="background:#cbd5e1; color:#0f172a; font-weight:800; font-size:12px;">
-                                <th style="border:1px solid #334155; padding:8px; text-align:center; width:54%;">المعيار</th>
-                                <th style="border:1px solid #334155; padding:6px; text-align:center; width:9%;">ضعيف</th>
-                                <th style="border:1px solid #334155; padding:6px; text-align:center; width:9%;">متوسط</th>
-                                <th style="border:1px solid #334155; padding:6px; text-align:center; width:9%;">جيد</th>
-                                <th style="border:1px solid #334155; padding:6px; text-align:center; width:9%;">ممتاز</th>
-                                <th style="border:1px solid #334155; padding:6px; text-align:center; width:10%; background:#94a3b8;">الدرجة</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${rowsHtml}
-                            <tr style="background:#082f49; color:#ffffff; font-weight:900;">
-                                <td colspan="5" style="border:1px solid #334155; padding:8px 12px; text-align:left; font-size:13px;">المجموع الكلي النهائي (من 100 درجة):</td>
-                                <td style="border:1px solid #334155; padding:8px; text-align:center; font-size:16px; color:#facc15;">${ev.totalScore}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                    <div style="border:1px solid #94a3b8; border-radius:8px; padding:8px 12px; margin-bottom:18px; min-height:48px; background:#f8fafc;">
-                        <div style="font-weight:800; font-size:12px; text-decoration:underline; margin-bottom:4px;">ملاحظات المحكم:</div>
-                        <div style="font-size:12px; color:#1e293b;">${ev.notes ? ev.notes : 'لا توجد ملاحظات إضافية مسجلة.'}</div>
-                    </div>
-
-                    <div style="display:flex; justify-content:space-between; align-items:flex-end; padding-top:8px; font-size:12px; font-weight:800;">
-                        <div>
-                            <div>اسم المحكم / <span style="color:#0369a1;">${ev.judgeName}</span></div>
-                            <div style="font-size:11px; color:#475569; margin-top:2px;">التخصص: ${ev.judgeSpecialty || ''} (كود: ${ev.judgeCode || ''})</div>
-                        </div>
-                        <div style="text-align:center;">
-                            <div>التوقيع / ........................................</div>
-                            <div style="font-size:10px; color:#64748b; margin-top:4px;">تاريخ ووقت الرصد الإلكتروني: ${evalDate}</div>
-                        </div>
-                    </div>
-                </div>
-            `;
-
-            document.getElementById('single-rubric-print-modal').classList.remove('hidden');
-        };
-
-        window.closeSingleRubricPrintModal = function() {
-            document.getElementById('single-rubric-print-modal').classList.add('hidden');
-        };
-
-        window.unlockAdminDashboard = function(e) {
-            e.preventDefault();
-            const pin = document.getElementById('admin-pin-input').value.trim();
-            if (pin === ADMIN_PIN) {
-                state.adminUnlocked = true;
-                document.getElementById('admin-lock-screen').classList.add('hidden');
-                document.getElementById('admin-dashboard-content').classList.remove('hidden');
-                renderAdminDashboard();
-                showToast('تم فتح لوحة النتائج والإدارة', 'success');
-            } else {
-                showToast('الرقم السري غير صحيح', 'error');
-            }
-        };
-
-        function getAggregatedResults() {
-            return state.projects.map(p => {
-                const evals = state.evaluations.filter(ev => ev.projectCode === p.code);
-                const count = evals.length;
-                const sum = evals.reduce((acc, cur) => acc + (cur.totalScore || 0), 0);
-                const avg = count > 0 ? +(sum / count).toFixed(2) : 0;
-                return { ...p, evals, count, avg };
-            });
-        }
-
-        function renderAdminDashboard() {
-            const agg = getAggregatedResults();
-            const evaluatedProjectsCount = agg.filter(p => p.count > 0).length;
-            const uniqueJudges = new Set(state.evaluations.map(ev => ev.judgeName.trim())).size;
-
-            document.getElementById('kpi-total-projects').textContent = state.projects.length;
-            document.getElementById('kpi-evaluated-projects').textContent = evaluatedProjectsCount;
-            document.getElementById('kpi-total-submissions').textContent = state.evaluations.length;
-            document.getElementById('kpi-unique-judges').textContent = uniqueJudges;
-
-            renderAdminTable();
-        }
-
-        window.renderAdminTable = function() {
-            const search = (document.getElementById('admin-search').value || '').toLowerCase().trim();
-            const catFilter = document.getElementById('admin-category-filter').value;
-            const sortBy = document.getElementById('admin-sort-filter').value;
-
-            let list = getAggregatedResults();
-
-            if (catFilter !== 'ALL') {
-                list = list.filter(p => p.category === catFilter);
-            }
-            if (search) {
-                list = list.filter(p => `${p.code} ${p.title} ${p.students} ${p.school} ${p.administration}`.toLowerCase().includes(search));
-            }
-
-            if (sortBy === 'SCORE_DESC') {
-                list.sort((a, b) => b.avg - a.avg || b.count - a.count || a.code.localeCompare(b.code));
-            } else if (sortBy === 'COUNT_DESC') {
-                list.sort((a, b) => b.count - a.count || b.avg - a.avg);
-            } else {
-                list.sort((a, b) => a.code.localeCompare(b.code));
-            }
-
-            const tbody = document.getElementById('admin-results-tbody');
-            tbody.innerHTML = '';
-
-            list.forEach((p, idx) => {
-                const rank = idx + 1;
-                let rankBadge = `<span class="font-bold text-slate-500">${rank}</span>`;
-                if (sortBy === 'SCORE_DESC' && p.count > 0) {
-                    if (rank === 1) rankBadge = `<span class="w-7 h-7 rounded-full bg-gold-400 text-isef-950 font-black inline-flex items-center justify-center shadow-xs">1</span>`;
-                    else if (rank === 2) rankBadge = `<span class="w-7 h-7 rounded-full bg-slate-300 text-slate-900 font-black inline-flex items-center justify-center">2</span>`;
-                    else if (rank === 3) rankBadge = `<span class="w-7 h-7 rounded-full bg-amber-600 text-white font-black inline-flex items-center justify-center">3</span>`;
-                }
-
-                const tr = document.createElement('tr');
-                tr.className = 'hover:bg-slate-50/80 transition';
-                tr.innerHTML = `
-                    <td class="py-3 px-2.5 sm:px-3 text-center">${rankBadge}</td>
-                    <td class="py-3 px-2.5 sm:px-3 font-extrabold text-isef-800 whitespace-nowrap">${p.code}</td>
-                    <td class="py-3 px-2.5 sm:px-3">
-                        <div class="font-extrabold text-slate-900">${p.title}</div>
-                        <div class="text-[11px] text-slate-500 mt-0.5">${p.category}</div>
-                    </td>
-                    <td class="py-3 px-2.5 sm:px-3 hidden md:table-cell">
-                        <div class="font-bold text-slate-800 text-xs">${p.students}</div>
-                        <div class="text-[11px] text-slate-500">${p.school} • ${p.administration}</div>
-                    </td>
-                    <td class="py-3 px-2.5 sm:px-3 text-center">
-                        <span class="px-2 py-1 rounded-full text-xs font-extrabold ${p.count > 0 ? 'bg-isef-100 text-isef-800' : 'bg-slate-100 text-slate-400'}">
-                            ${p.count} محكم
-                        </span>
-                    </td>
-                    <td class="py-3 px-2.5 sm:px-3 text-center">
-                        ${p.count > 0
-                            ? `<span class="text-sm sm:text-base font-black text-emerald-700">${p.avg}</span><span class="text-[10px] text-slate-400">/100</span>`
-                            : `<span class="text-xs text-slate-400 font-semibold">—</span>`
-                        }
-                    </td>
-                    <td class="py-3 px-2.5 sm:px-3 text-center no-print">
-                        <button onclick="openProjectDetails('${p.code}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-isef-100 text-isef-800 text-xs font-bold transition cursor-pointer">
-                            عرض التقييمات
-                        </button>
-                    </td>
-                `;
-                tbody.appendChild(tr);
+            const project = state.projects.find(p => p.code === state.selectedProjectCode);
+            const activeRubric = RUBRICS[state.currentRubricType] || RUBRICS.SCI;
+            const totalScore = recalcTotalScore();
+            const notes = (document.getElementById('rubric-notes').value || '').trim();
+            openSingleRubricPrintModal({
+                projectCode: project.code,
+                projectTitle: project.title,
+                projectCategory: project.category,
+                projectStudents: project.students,
+                projectSchool: project.school,
+                projectAdministration: project.administration,
+                rubricType: activeRubric.type,
+                rubricLabel: activeRubric.label,
+                judgeName: state.activeJudge.name,
+                judgeSpecialty: state.activeJudge.specialty,
+                judgeCode: state.activeJudge.code || '',
+                scores: { ...state.currentScores },
+                totalScore: totalScore,
+                notes: notes,
+                timestamp: new Date().toISOString()
             });
         };
 
