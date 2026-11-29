@@ -901,34 +901,41 @@
             sheetWebhookUrl: ''
         };
 
-        window.addEventListener('DOMContentLoaded', () => {
-            loadState();
-            applyCustomLogo();
-            populateCategoryDropdowns();
-            updateGlobalCounters();
-            renderJudgeWorkspace();
-            setupQrModalData();
-        });
+        function initApp() {
+            try {
+                loadState();
+                applyCustomLogo();
+                populateCategoryDropdowns();
+                updateGlobalCounters();
+                renderJudgeWorkspace();
+                setupQrModalData();
+            } catch (e) {
+                console.error("Init error:", e);
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
 
         function loadState() {
-            try {
-                const savedProjects = localStorage.getItem(STORAGE_KEY_PROJECTS);
-                state.projects = savedProjects ? JSON.parse(savedProjects) : [...DEFAULT_PROJECTS];
+            const savedProj = localStorage.getItem(STORAGE_KEY_PROJECTS);
+            state.projects = savedProj ? JSON.parse(savedProj) : [...DEFAULT_PROJECTS];
 
-                const savedJudgeCodes = localStorage.getItem(STORAGE_KEY_JUDGE_CODES);
-                state.judgeCodes = savedJudgeCodes ? JSON.parse(savedJudgeCodes) : { ...DEFAULT_JUDGE_CODES };
+            const savedEvals = localStorage.getItem(STORAGE_KEY_EVALS);
+            state.evaluations = savedEvals ? JSON.parse(savedEvals) : [];
 
-                const savedEvals = localStorage.getItem(STORAGE_KEY_EVALS);
-                state.evaluations = savedEvals ? JSON.parse(savedEvals) : [];
+            const savedCodes = localStorage.getItem(STORAGE_KEY_JUDGE_CODES);
+            state.judgeCodes = savedCodes ? JSON.parse(savedCodes) : { ...DEFAULT_JUDGE_CODES };
 
-                state.customLogo = localStorage.getItem(STORAGE_KEY_LOGO) || '';
-                state.sheetWebhookUrl = localStorage.getItem(STORAGE_KEY_WEBHOOK) || DEFAULT_WEBHOOK_URL;
-                const savedJudge = localStorage.getItem(JUDGE_SESSION_KEY);
-                if (savedJudge) state.activeJudge = JSON.parse(savedJudge);
-            } catch (err) {
-                state.projects = [...DEFAULT_PROJECTS];
-                state.judgeCodes = { ...DEFAULT_JUDGE_CODES };
-                state.evaluations = [];
+            state.customLogo = localStorage.getItem(STORAGE_KEY_LOGO) || '';
+            state.sheetWebhookUrl = localStorage.getItem(STORAGE_KEY_WEBHOOK) || DEFAULT_WEBHOOK_URL;
+
+            const savedJudge = localStorage.getItem(JUDGE_SESSION_KEY);
+            if (savedJudge) {
+                try { state.activeJudge = JSON.parse(savedJudge); } catch (e) {}
             }
         }
 
